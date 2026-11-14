@@ -286,7 +286,28 @@ button:hover {
   border-radius: 8px;
   text-align: left;
   backdrop-filter: blur(16px);
-  background-color: #6c63ff;
+  background-color: red;
+
+  /* ADD THIS: Prevents inputs from touching the very edge of the widget */
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+.booking-widget input {
+  /* CHANGE THIS: Ensures padding and borders don't increase the final width */
+  box-sizing: border-box;
+
+  /* ADJUST THIS: Use 100% to fill the widget, or 80-90% if you want a gap on the right */
+  width: 100%;
+
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  height: 40px;
+  background-color: white;
+
+  /* REMOVE margin-left: 10px; and use margin-bottom for clean vertical spacing instead */
+  margin-bottom: 12px;
 }
 
 .booking-widget h2 {
@@ -313,17 +334,22 @@ button:hover {
   text-align: left;
   margin-bottom: 5px;
   font-weight: 600;
-  color: white;
+  color: red;
+  /*Shifts all form labels uniformly */
+  padding-left: 10px;
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
   width: 85%;
   padding: 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
   height: 40px;
   background-color: white;
+  /* 👈 Shifts all form labels uniformly */
+  margin-left: 10px;
   /*background-color: #b52a37;*/
 
   /* background-color: #6c63ff;*/
@@ -337,16 +363,6 @@ button:hover {
 
   background-color: white;
 }
-
-/*
-.form-group input {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 85%;
-  background-color: #6c63ff;
-}
-*/
 
 #searchInput {
   padding: 10px;
@@ -380,13 +396,13 @@ table {
   background: white;
 }
 
-#bikeTtable tr:hover {
+#biketTable tr:hover {
   background-color: red;
   cursor: pointer;
 }
 
 thead {
-  background: #6c63ff;
+  background-color: rgb(73, 51, 153);
   color: white;
 }
 
@@ -413,15 +429,15 @@ tbody tr:nth-child(even) {
   border-radius: 20px;
   color: white;
   font-size: 14px;
-  text-transform: lowercase;
+  text-transform: uppercase;
 }
 
-.available {
-  background: #28a745;
+.pending {
+  background-color: #28a745;
 }
 
 .rented {
-  background: #dc3545;
+  background-color: #dc3545;
 }
 
 .maintenance {
@@ -714,6 +730,7 @@ tbody tr:nth-child(even) {
   .btn {
     width: 100%;
     min-width: 0;
+    margin-left: 10px;
   }
 
   .button-group {

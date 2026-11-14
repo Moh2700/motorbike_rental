@@ -61,6 +61,8 @@ const frmUser = document.getElementById("frmUserRegistration");
 const usrpass = document.getElementById("userpassword");
 const usrpass2 = document.getElementById("userpassword2");
 
+//const btnDashBoard = document.getElementById("btnCancelUser");
+
 const btnRate = document.getElementById("btnCalculateRate");
 const startDate = document.getElementById("pickup_date");
 const endDate = document.getElementById("return_date");
@@ -294,6 +296,10 @@ function checkRegistration() {
   // return { Proceed: true, message: "Validation OK." };
 }
 
+function showalert() {
+  alert("");
+}
+
 function revealPassword(inputtype) {
   var x = inputtype;
   if (x.type === "password") {
@@ -447,6 +453,7 @@ function showuserdetails(container, userElement) {
   });
 
   container["first_name"].focus();
+  document.getElementById("frmUser").elements["first_name"].focus();
 
   /*
   var image = document.createElement("img");
@@ -459,9 +466,40 @@ function showuserdetails(container, userElement) {
   */
 }
 
-function DeleteUser(container, userid) {
-  //alert("You have selected to delete user details for " + userid);
+function execUserAction(frm, action) {
+  frm.method = "POST";
+  frm.action = action;
+  frm.submit();
+}
 
+function DeleteRecord(container, strRecordname, Useraction) {
+  modal.style.display = "flex";
+  modalText.innerHTML = `Are you sure you want to delete
+   <b>${strRecordname} </b>?`;
+
+  const buttons = document.querySelectorAll(".modal-buttons button");
+
+  //alert("" + Useraction);
+
+  buttons.forEach((button) => {
+    if (button.id === "btnDelete") {
+      button.addEventListener("click", () => {
+        container.method = "POST";
+        container.action = Useraction;
+        //container.action = `/motorbike_rental/delete_bikeuser/${id}/`;
+        container.submit();
+      });
+    }
+
+    if (button.id === "btnCancel") {
+      button.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+    }
+  });
+}
+
+function DeleteUser(container, userid) {
   modal.style.display = "flex";
   modalText.innerHTML = `Are you sure you want to delete <b>${container["first_name"].value} ${container["last_name"].value}</b>?`;
 
@@ -539,13 +577,15 @@ function getuserdetails(userElement) {
   container["username"].value = data.username;
 
   container["password"].value = data.userpassword;
-  container["password2"].value = data.userpassword2;
+  //container["password2"].value = data.userpassword2;
 
   container["user_id"].value = data.userid;
   container["driving_licence_number"].value = data.userdrivinglicence;
   container["date_of_birth"].value = data.userdateofbirth;
   container["role"].value = data.userrole;
   container["address"].value = data.useraddress;
+  //container["first_name"].focus();
+  document.getElementById("frmUser")["first_name"].focus();
 
   showprogSection("Motorbike_Users");
 }
@@ -1037,6 +1077,12 @@ function checkEmptyFormFields(formElement) {
   return true;
 }
 
+function returnDashBoard(frm) {
+  frm.method = "POST";
+  frm.action = `/motorbike_rental/go_dashboard/`;
+  frm.submit();
+}
+
 function AddMotorbike(frm) {
   // Run the dynamic empty loop checker
   if (!checkEmptyFormFields(frm)) {
@@ -1148,13 +1194,6 @@ function HireMotorbike(frm) {
 }
 
 function updateMotorbikeStatus(frm) {
-  //alert(frm["bookingprogress"].value);
-
-  // event.preventDefault();
-  // frm.method = "POST";
-  // frm.action = `/motorbike_rental/booking_details/${frm["bike_id"].value}/`;
-  //frm.submit();
-
   showprogSection("Motorbike_Booking_Progress");
 }
 
@@ -1164,51 +1203,9 @@ function loadMotorbikeBooking(frm) {
   frm.action = `/motorbike_rental/booking_details/${frm["bike_id"].value}/`;
   frm.submit();
   showprogSection("Motorbike_Booking");
-
-  /*
-  alert(bikeId);
-  const response = await fetch(`/motorbike_rental/booking_details/${bikeId}/`);
-  const data = await response.json();
-
-  //console.log(data.user.first_name);
-  //console.log(data.booking.booking_reference);
-  //console.log(data.motorbike.make);
-
-  document.querySelector("[id='selectedbike']").innerText =
-    data.motorbike.bike_make;
-  */
 }
 
 function viewMotorbikeBooking(frm) {
-  //fetch("/motorbike_rental/get_user_details/")
-
-  /*
-  fetch(
-    `/motorbike_rental/booking_details/${document.getElementById("frmBikeDetails")["bike_id"].value}/`,
-  )
-    .then((response) => response.json())
-    .then((data) => {
-      document.querySelector("[id='logfull_name']").value = data.full_name;
-      document.querySelector("[id='logemail']").value = data.email;
-      document.querySelector("[id='logphone']").value = data.phone;
-      document.querySelector("[id='loglicence']").value = data.licence;
-
-      document.querySelector("[id='selectedbike']").innerHTML = data;
-      document.querySelector("[id='hdrBikeMake']").textContent = JSON.parse(data.bike_make);
-    });
-
-    */
-  /*
-  fetch("/motorbike_rental/get_user_details/")
-    .then((response) => response.json())
-    .then((data) => {
-      document.querySelector("[id='logfull_name']").value = data.full_name;
-      document.querySelector("[id='logemail']").value = data.email;
-      document.querySelector("[id='logphone']").value = data.phone;
-      document.querySelector("[id='loglicence']").value = data.licence;
-    });
-
-    */
   showprogSection("Motorbike_Booking");
 }
 
@@ -1237,13 +1234,6 @@ function UserHiringMotorbike(frm) {
     event.preventDefault(); // STOP form submission
     alert(proceed.error); // Show the specific error message returned
   } else {
-    //frm.method = "POST";
-    //frm.action = `/motorbike_rental/add_motorbike/`;
-    //frm.submit();
-
-    //frm["bike_id"].value =
-    //document.getElementById("frmBikeDetails")["bike_id"].value;
-
     frm.method = "POST";
     frm.action = `/motorbike_rental/hire_motorbike/${frm["bike_id"].value}/`;
     frm.submit();
@@ -1381,56 +1371,8 @@ showAvailableMotorbikes.addEventListener("click", function () {
   //makeaselection("availablebikelisting");
   makeaselection("MotorbikeManagement");
 });
-/*
-AvailableBookings.addEventListener("click", function () {
-  makeaselection("availablebikelisting");
-});
-*/
-
-/*
-document.addEventListener("DOMContentLoaded", function () {
-  getuserdetails(userElement);
-});
-*/
-/*
-document.addEventListener("DOMContentLoaded", function () {
-  document
-    .getElementById("submnuMotorbikeStatus")
-    .addEventListener("click", function () {});
-});
-*/
-
-/*
-motorbikeStatus.addEventListener("click", function () {
-  makeaselection("motorbikelistingstatus");
-});
-*/
-
-/*
-registration.addEventListener("click", function () {
-  showprogSection("User_Registration");
-});
-
-signin.addEventListener("click", function () {
-  showprogSection("MotorBike_Signin");
-
-  //navigationItems.style.display = "flex";
-});
-*/
-/*
-showmembers.addEventListener("click", function () {
-  makeaselection("allmotorbikelisting");
-});
-*/
 
 document.addEventListener("DOMContentLoaded", () => {
-  /*
-  if (motorbikelisting) {
-    motorbikelisting.addEventListener("click", function () {
-      makeaselection("MotorbikeManagement");
-    });
-  }
-  */
   if (showmembers) {
     showmembers.addEventListener("click", function () {
       makeaselection("allmotorbikelisting");
@@ -1444,21 +1386,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/*
-motorbikelisting.addEventListener("click", function () {
-  makeaselection("MotorbikeManagement");
-});
-*/
-/*
-browsemembers.addEventListener("click", function () {
-  makeaselection("allmotorbikelisting");
-});
-*/
-/*
-browsemotorbikes.addEventListener("click", function () {
-  makeaselection("MotorbikeManagement");
-});
-*/
 usrpass.addEventListener("click", function () {
   revealPassword(document.getElementById("userpassword"));
 });
@@ -1466,6 +1393,35 @@ usrpass.addEventListener("click", function () {
 usrpass2.addEventListener("click", function () {
   revealPassword(document.getElementById("userpassword2"));
 });
+
+document
+  .getElementById("btnCancelUser")
+  .addEventListener("click", function (event) {
+    // Hide the div the search box and user list
+    //document.getElementById("divUserSearch").style.display = "none";
+    //document.getElementById("userlist").style.display = "none";
+
+    returnDashBoard(document.getElementById("frmUser"));
+  });
+
+document
+  .getElementById("btnCancelUser")
+  .addEventListener("click", function (event) {
+    // Hide the div the search box and user list
+    //document.getElementById("divUserSearch").style.display = "none";
+    //document.getElementById("userlist").style.display = "none";
+
+    returnDashBoard(document.getElementById("frmUser"));
+  });
+document
+  .getElementById("btnCancelUser")
+  .addEventListener("click", function (event) {
+    // Hide the div the search box and user list
+    //document.getElementById("divUserSearch").style.display = "none";
+    //document.getElementById("userlist").style.display = "none";
+
+    returnDashBoard(document.getElementById("frmUser"));
+  });
 
 /*
 btnRate.addEventListener("click", function () {
@@ -1482,6 +1438,7 @@ usrpass2.addEventListener("input", () => {
 });
 
 function filterMotorbikes() {
+  //alert("Filtering motorbikes based on search and status selection.");
   const query = searchStatus.value.trim().toLowerCase();
   const selectedStatus = statusSelect.value.trim().toLowerCase();
 

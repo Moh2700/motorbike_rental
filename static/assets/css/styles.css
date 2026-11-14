@@ -105,11 +105,14 @@ body::before {
      */
 }
 
+/*
 .bikecard:hover {
   transform: scale(0.5);
   transform: scale(1.05);
-  /* transition: transform 0.3s ease; */
+   transition: transform 0.3s ease; 
 }
+
+*/
 
 .bikecard img {
   width: 100%;
@@ -258,7 +261,6 @@ button:hover {
 /* end of popup styles */
 
 /*pickuplocation  styles*/
-
 .booking-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -276,6 +278,29 @@ button:hover {
   text-align: left;
   backdrop-filter: blur(16px);
   background-color: #6c63ff;
+
+  /* ADD THIS: Prevents inputs from touching the very edge of the widget */
+  /*padding: 15px;*/
+  padding-right: 15px;
+  box-sizing: border-box;
+}
+
+.booking-widget input {
+  /* CHANGE THIS: Ensures padding and borders don't increase the final width */
+  box-sizing: border-box;
+
+  /* ADJUST THIS: Use 100% to fill the widget, or 80-90% if you want a gap on the right */
+  width: 85%;
+
+  padding-right: 15px;
+  padding-left: 5px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  height: 40px;
+  background-color: white;
+
+  /* REMOVE margin-left: 10px; and use margin-bottom for clean vertical spacing instead */
+  margin-bottom: 12px;
 }
 
 .booking-widget h2 {
@@ -303,6 +328,7 @@ button:hover {
   margin-bottom: 5px;
   font-weight: 600;
   color: white;
+  padding-left: 10px;
 }
 
 .form-group input,
@@ -313,9 +339,38 @@ button:hover {
   border: 1px solid #ccc;
   height: 40px;
   background-color: white;
-  /*background-color: #b52a37;*/
+  /* Shifts all form labels uniformly */
+  margin-left: 10px;
+}
 
-  /* background-color: #6c63ff;*/
+/* Base style: Aligns buttons side-by-side with an even gap */
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin-left: 10px; /* Aligns uniformly with your input fields */
+}
+
+/* Applies to mobile screens 320px wide and up */
+@media screen and (min-width: 320px) and (max-width: 480px) {
+  .form-group input,
+  .form-group select {
+    width: 80%; /* Reduced from 85% */
+    padding: 8px 10px; /* Reduced from 12px for a sleeker look */
+    height: 36px; /* Reduced from 40px */
+    margin-left: 5px; /* Tighter margin for smaller screens */
+  }
+
+  .button-group {
+    display: flex;
+    flex-direction: row; /* Forces side-by-side */
+    gap: 5px; /* Puts a clean gap between them */
+    width: 85%; /* Matches your mobile input width */
+    margin-left: 5px; /* Matches your mobile input margin */
+  }
+
+  .button-group .btn {
+    flex: 1; /* Makes both buttons exactly the same width */
+  }
 }
 
 /*
@@ -366,7 +421,7 @@ table {
 }
 
 thead {
-  background: #6c63ff;
+  background-color: rgb(73, 51, 153);
   color: white;
 }
 

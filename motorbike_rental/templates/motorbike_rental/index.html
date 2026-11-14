@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bike Wonders</title>
+  <title>Bike Wonders New</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -15,17 +15,80 @@
   <link rel="stylesheet" href="{% static 'assets/css/rentalheader.css' %}">
   <link rel="stylesheet" href="{% static 'assets/css/motorbike_booking.css' %}">
   <link rel="stylesheet" href="{% static 'assets/css/styles.css' %}">
-  <script defer type="text/javascript" src="{% static 'jsfile/main.js' %}"></script>
+  <script defer type="text/javascript" src="{% static 'jsfile/main.js' %}?v=1.0.1"></script>
+
+
 
   <style>
-    .motorbikescard {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-      width: 100%;
+    .pending {
+      background-color: #28a745;
+      color: white;
     }
 
-    .bikecard {
+    .approved {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .preparing {
+      background-color: #ffc107;
+      color: white;
+    }
+
+    .ready {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .active {
+      background-color: #3b35a2;
+      color: white;
+    }
+
+
+    .available {
+      background-color: #9b1c1c;
+      color: white;
+    }
+
+
+    /* Alternative: Match standard form-group behavior */
+    .form-group-reg {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group-reg label {
+      display: block;
+      text-align: left;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: white;
+      /* 👈 Shifts all form labels uniformly */
+      padding-left: 10px;
+
+    }
+
+    .form-group-reg input,
+    .form-group-reg select,
+    .form-group-reg textarea {
+      width: 85%;
+
+      /* Changed from 85% to match standard inputs */
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      height: 40px;
+      background-color: white;
+      box-sizing: border-box;
+      /* Prevents padding from breaking width */
+      /* 👈 Shifts all form labels uniformly */
+      margin-left: 10px;
+
+    }
+
+    .bikecard1 {
       margin-top: 10px;
       width: 100%;
       max-width: 100%;
@@ -35,12 +98,78 @@
       background-color: #f9f9f9;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       transition: transform 0.3s ease, box-shadow 0.3s ease;
+
     }
 
+    .bikecard1 img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .motorbikescard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      width: 100%;
+    }
+
+    .bikecardfootercontainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      width: 100%;
+    }
+
+    .bikecardfooter {
+      margin-top: 10px;
+      width: 100%;
+      height: 50%;
+      max-width: 100%;
+      box-sizing: border-box;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #f9f9f9;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .bikecardfooter img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+
+
+
+
+    .bikecard {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #f9f9f9;
+
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    }
+
+
+    /* Hover effect for bike cards */
+    /* 
     .bikecard:hover {
       transform: scale(1.05);
       box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     }
+    */
 
     .bikecard img {
       width: 100%;
@@ -251,22 +380,7 @@
       cursor: pointer;
     }
 
-    .usersearch {
-      margin-bottom: 10px;
-      padding: 5px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-      width: 100%;
-    }
 
-
-    /*
-  .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  }
-  */
 
     .cards {
       display: grid;
@@ -433,57 +547,6 @@
       color: #fff;
     }
 
-    /*
-  .card-info {
-  padding: 15px;
-  margin-bottom: 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  background: #fff;
-  transition: 0.3s;
-  }
-
-  .card-info:hover {
-  background: #6c63ff;
-  color: #fff;
-  }
-
-  .user-row {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 8px;
-  }
-
-  .user-row strong {
-  color: #6c63ff;
-  font-weight: 600;
-  }
-
-  .card-info:hover .user-row strong,
-  .card-info:hover .user-row span {
-  color: #fff;
-  }
-  */
-    /* Mobile */
-    /*
-  @media (max-width: 768px) {
-
-  .user-row {
-  grid-template-columns: 1fr;
-  gap: 2px;
-  }
-
-  .user-row strong {
-  margin-bottom: 2px;
-  }
-
-  .user-row span {
-  margin-bottom: 8px;
-  }
-  }
-  */
 
     .user-details span {
       display: block;
@@ -604,8 +667,9 @@
 
         <ul id="navigations-items-main" class="navigation-items">
           <li>
-            <div class="logo-container">
-              <img src="{% static 'assets/images/colored-logo.png' %}" alt="Motor Bikes Wonders Logo" class="site-logo">
+            <div>
+              <img src="{% static 'assets/images/colored-logo.png' %}" alt="Motor Bikes Wonders Logo" class="site-logo"
+                style="width: 50px; height: 50px; margin-left: 20px;">
             </div>
           </li>
 
@@ -628,20 +692,51 @@
             </a>
           </li>
           {% endif %}
-          <li id="mnuSignin"> <a href="javascript:void(0);"
-              onclick="showprogSection('MotorBike_Signin'); return false;">
+          <li id="mnuSignin">
+
+            <a href="{% url 'motorbike_rental:go_signin' %}">
               SignIn
             </a>
+
+            <!--a href="javascript:void(0);"
+              onclick="showprogSection('MotorBike_Signin'); return false;">
+              SignIn
+            </a-->
           </li>
 
           <li id="mnuRegistration" class="menu-item">
-            <a href="javascript:void(0);" onclick="showprogSection('User_Registration'); return false;">
+            <a href="{% url 'motorbike_rental:go_registration' %}">
               Registration
             </a>
+            <!--a href="javascript:void(0);" onclick="showprogSection('User_Registration'); return false;">
+              Registration
+            </a-->
           </li>
 
 
           {% if request.session.bikeuser_role == "Admin" or request.session.bikeuser_role == "admin" %}
+
+          <li id="mnuBookings" class="dropdownsubmenu menu-item">
+
+            <a href="javascript:void(0);" onclick="toggleSubmenu(event)">
+              Bookings
+            </a>
+
+            <ul id="submnuBookings" class="submenu" onmouseout="toggle_visibility('submnuBookings')">
+
+              <li>
+
+                <a href="{% url 'motorbike_rental:all_bookings' %}">
+                  Manage Bookings
+                </a>
+
+              </li>
+
+
+            </ul>
+
+          </li>
+
 
           <li id="mnuMotorbikes" class="dropdownsubmenu">
 
@@ -813,8 +908,11 @@
           <li style="cursor: pointer" class="menu-item">
             <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
               {% csrf_token %}
-              <a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))"
-                class="confirm-delete-btn">LogOut</a>
+              <!--a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))"
+                class="confirm-delete-btn">LogOut</a-->
+
+              <a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))">LogOut</a>
+
             </form>
           </li>
 
@@ -877,11 +975,112 @@
         </div>
       </div>
 
-      <section id="User_Registration" class="content-section" style=" margin-bottom: 20px; display:none">
+      <section id="AllMotorbike_Booking" class="content-section" {% if show_allmotorbikebookings %}
+        style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
+
+        <div class="content-section">
+
+          <div class="header">
+            <h2>Motorbike Bookings</h2>
+          </div>
+
+          <form id="frmBikeBooking">
+            {% csrf_token %}
+            <table id="bookingsTable" style="padding-top: 10px;">
+
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Model</th>
+                  <th>Pickup Date</th>
+                  <th>Return Date</th>
+                  <th>Status</th>
+                  <th>Total Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {% for booking in bookings %}
+
+                <tr id="selectedrow{{booking.id}}" data-booking-Id="{{ booking.id }}">
+
+                  <td>
+                    {{ booking.id }}
+                  </td>
+
+                  <td>
+                    {{ booking.rentaluser.first_name }}
+                    {{ booking.rentaluser.last_name }}
+                  </td>
+
+                  <td>
+                    {{ booking.motorbike.bike_model }}
+                  </td>
+
+                  <td>
+                    {{ booking.pickup_date }}
+                  </td>
+
+                  <td>
+                    {{ booking.return_date }}
+                  </td>
+
+                  <td>
+                    <span class="status {{ booking.booking_status }}">
+                      {{ booking.booking_status }}
+                    </span>
+                  </td>
+
+                  <td>
+                    £{{ booking.total_price }}
+                  </td>
+
+                  <td>
+                    <button type="button"
+                      onclick="DeleteRecord(document.getElementById('frmBikeBooking'), '{{ booking.motorbike.bike_model }} {{ booking.motorbike.bike_make }}', `/motorbike_rental/delete_booking/{{booking.id}}/`)">
+                      <i class="fas fa-trash" alt="Delete Booking"></i>
+                    </button>
+
+                    <button type="button">
+                      <a href="{% url 'motorbike_rental:show_booking_details' booking.id %}">
+                        <i class="fas fa-eye" alt="View Booking"></i>
+                      </a>
+                    </button>
+
+                  </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                  <td colspan="8">
+                    No bookings found.
+                  </td>
+                </tr>
+
+                {% endfor %}
+
+              </tbody>
+
+            </table>
+          </form>
+
+        </div>
+
+      </section>
+
+
+      <section id="User_Registration" class="content-section" {% if UserRegistration %}
+        style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
+
 
         <div class="booking-widget" id="divUserRegistration">
 
-          <h3 id="User_reg_title"> User Registration Details </h3>
+          <h3 id="User_reg_title"> User Registration Details</h3>
 
           <h2 id="user_reg_info" class="text-center mb-4">
             🏍 Create Account --- Register to hire motorbikes quickly and securely.
@@ -927,7 +1126,7 @@
                 <input type="text" id="phone_number" name="phone_number">
               </div>
 
-              <div class="form-group">
+              <div class="form-group" aria-hidden="true" style="display: none;">
                 <label>Driving Licence Number</label>
                 <input type="text" id="driving_licence_number" name="driving_licence_number">
               </div>
@@ -937,12 +1136,12 @@
                 <input type="date" id="date_of_birth" name="date_of_birth">
               </div>
 
-              <div class="form-group">
+              <div class="form-group" aria-hidden="true" style="display: none;">
                 <label>Role</label>
-                <input type="text" id="role" value="customer" name="role" readonly>
+                <input type="text" id="role" value="customer" name="role" readonly hidden>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" aria-hidden="true" style="display: none;">
                 <label>Address</label>
                 <input type="text" id="address" name="address">
               </div>
@@ -950,25 +1149,25 @@
             </div>
 
             <hr>
-            <p class="text-center">
+            <p style="padding-left: 10px;" class="text-center">
               Already have an account?
               <a style="cursor: pointer" onclick="showLoginPopup('MotorBike_Signin') "> Sign in</a>
             </p>
 
-            <button type="button" class="btn" onclick="cancelSection('User_Registration')">
-              Cancel
-            </button>
+            <div class="form-group">
+              <button type="button" style="margin-left: 10px;" class="btn" onclick="cancelSection('User_Registration')">
+                Cancel
+              </button>
 
-            <button id="btnRegisterUser" type="button" class="btn" onclick="checkRegistration()">
-              Register
-            </button>
+              <button id="btnRegisterUser" type="button" class="btn" onclick="checkRegistration()">
+                Register
+              </button>
+
+            </div>
 
           </form>
-
         </div>
-
       </section>
-
 
       <section id="Motorbike_Management_Section" class="content-section" {% if AllMotorbikes %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
@@ -1022,8 +1221,7 @@
               <tr id="selectedbike{{bike.id}}" data-bikeid="{{ bike.id }}" data-bikemake="{{ bike.bike_make }}"
                 data-bikemodel="{{ bike.bike_model  }}" data-bikeyear="{{ bike.bike_year }}"
                 data-bikestatus="{{ bike.bike_status }}" data-bikeplatenumber="{{ bike.bike_plate_number }}"
-                data-bikeimgsrc="{{ bike.bike_imgsrc }}" data-bikedailyrate="{{ bike.bike_daily_rate  }}"
-                onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
+                data-bikeimgsrc="{{ bike.bike_imgsrc }}" data-bikedailyrate="{{ bike.bike_daily_rate  }}">
 
 
                 {% endif %}
@@ -1032,31 +1230,47 @@
                 <td>{{ bike.bike_model }}</td>
                 <td>{{ bike.bike_plate_number }}</td>
                 <td>{{ bike.bike_year }}</td>
+
+
+                {% if bike.current_bookings %}
+
+                {% for booking in bike.current_bookings %}
+
                 <td>
-                  <span style="color:black" class="status {{ bike.bike_status }}">
-                    {{ bike.bike_status }}
+                  <span class="status {{ booking.booking_status }}">
+                    {{ booking.booking_status }}
                   </span>
                 </td>
+
+                {% endfor %}
+
+                {% else %}
+
+                <td>
+                  <span class="status available">
+                    available
+                  </span>
+                </td>
+
+                {% endif %}
 
                 <td>£{{ bike.bike_daily_rate }}</td>
 
                 {% if request.session.bikeuser_role == 'admin' %}
-                <!--td>
-                  <a href="{% url 'motorbike_rental:motorbike_detail' bike.id %}">
-                    <i class="fa-solid fa-file-lines" style="text-decoration: none;color:white"></i> View
-                  </a>
-                </td-->
 
                 <td>
-                  <!--button type="button" class="edit-btn"
-                    onclick="showMotorbikedetails(document.getElementById('selectedbike{{bike.id}}'))">
-                    <i class="fa-solid fa-pen"></i> Edit
-                  </button-->
+
                   <button type="button" class="delete-btn"
                     onclick="DeleteMotorbike(document.getElementById('selectedbike{{bike.id}}'))">
-                    <i class="fa fa-trash"></i> Delete
+                    <i class="fa fa-trash"></i>
                   </button>
 
+
+
+                  <button type="button"
+                    onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
+                    <i class="fas fa-eye" alt="View Booking"></i>
+                  </button>
                 </td>
 
                 {% endif %}
@@ -1065,6 +1279,7 @@
               {% endfor %}
             </tbody>
           </table>
+
         </div>
 
       </section>
@@ -1076,12 +1291,23 @@
         <div class="parent-container">
           <input id="searchStatus" class="box-one" placeholder="Search motorbikes...">
 
-          <select class="box-two" id="bike_status" name="bike_status">
+          <select class="box-two" id="bike_status" name="bike_status" onchange="filterMotorbikes()">
+
+            <option value="">All Statuses</option>
+
+            {% for value, label in bike_statuses %}
+            <option value="{{ value }}">
+              {{ label }}
+            </option>
+            {% endfor %}
+
+          </select>
+          <!--select class="box-two" id="bike_status" name="bike_status" onchange="filterMotorbikes()">
             <option value="">All Statuses</option>
             <option value="available">Available</option>
             <option value="maintenance">Maintenance</option>
             <option value="rented">Rented</option>
-          </select>
+          </select-->
         </div>
 
         <div class="motorbikescard">
@@ -1100,8 +1326,32 @@
               <p><strong>Make:</strong> {{ bike.bike_make }}</p>
               <p><strong>Model:</strong> {{ bike.bike_model }}</p>
               <p><strong>Year:</strong> {{ bike.bike_year }}</p>
-              <p><strong>Status:</strong> {{ bike.bike_status }}</p>
               <p><strong>Daily Rate:</strong> £{{ bike.bike_daily_rate }}</p>
+              <p style="padding-bottom: 5px;"></p>
+              {% if bike.current_bookings %}
+
+              {% for booking in bike.current_bookings %}
+
+              <p>
+                <span class="status {{ booking.booking_status }}">
+                  {{ booking.booking_status }}
+                </span>
+              </p>
+
+              {% endfor %}
+
+              {% else %}
+
+              <p>
+                <span class="status available">
+                  available
+                </span>
+              </p>
+
+              {% endif %}
+
+
+
             </div>
 
           </div>
@@ -1113,7 +1363,6 @@
 
       <section id="Motorbike_Users" class="content-section" {% if MotorbikeUsers %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
-
 
         <div class="booking-widget" id="divUserDetails" class="modal" style="display:block">
 
@@ -1132,8 +1381,6 @@
               {% csrf_token %}
 
               {% endif %}
-
-
 
               <div class="booking-grid">
 
@@ -1154,18 +1401,18 @@
 
                 <div class="form-group">
                   <label>Username</label>
-                  <input type="text" value="{{ user.username}}" id="username" name="username" required>
+                  <input type="text" id="username" name="username" required>
                 </div>
 
                 <div class="form-group">
                   <label>Password</label>
-                  <input type="password" value="{{ user.password}}" id="password" name="password" required>
+                  <input type="password" id="password" name="password" required>
                 </div>
 
-                <div class="form-group">
+                <!--div class="form-group">
                   <label>Confirm password</label>
                   <input type="password" id="password2" name="password2" required>
-                </div>
+                </div-->
 
                 <div class="form-group">
                   <label>Phone Number</label>
@@ -1205,7 +1452,8 @@
               <hr>
               <div class="booking-summary">
 
-                <button id="btnCancelUser" type="button" class="btn" onclick="cancelSection('Motorbike_Users')">
+                <button id="btnCancelUser" style="margin-left: 5px;" type="button" class="btn"
+                  onclick="returnDashBoard(document.getElementById('frmUser'))">
                   Cancel
                 </button>
 
@@ -1250,17 +1498,70 @@
         </div>
 
         <br>
+
+        <style>
+          /* Container box styling */
+          .usersearch {
+            background-color: #6c63ff;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+          }
+
+          /* Flexbox wrapper to align elements facing each other */
+          .search-form-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+          }
+
+          /* Input box styling */
+          .search-input {
+            flex-grow: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease-in-out;
+          }
+
+          /* Input focus effect (Optional but highly recommended) */
+          .search-input:focus {
+            border-color: #3b35a2;
+            box-shadow: 0 0 5px rgba(108, 99, 255, 0.5);
+          }
+
+          /* Button styling specific to the search row */
+          .search-btn {
+            white-space: nowrap;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+          }
+        </style>
+
+
         {% if request.session.bikeuser_role not in "customer, Customer" %}
-        <div class="usersearch" id="divUserSearch" style="background-color: #6c63ff; margin-bottom: 10px; ">
 
-          <div class="form-group" style="margin-bottom: 5px; margin-top: 5px; ">
-            <input type="text" style="width: 90%;" id="userInput" placeholder="Search users..." />
 
-            <button id="searchUsers" class="btn"
-              onclick="searchItems(document.getElementById('userInput').value, document.getElementById('userlist'))">Search</button>
+        <div class="usersearch" id="divUserSearch" style="display:block;">
+          <div class="search-form-group">
+
+            <input type="text" class="search-input" id="userInput" placeholder="Search users..." />
+
+            <button type="button" id="searchUsers" class="btn search-btn"
+              onclick="searchItems(document.getElementById('userInput').value, document.getElementById('userlist'))">
+              Search
+            </button>
 
           </div>
         </div>
+
+
+
         {% endif %}
         <br>
 
@@ -1362,38 +1663,6 @@
               <span><strong>Phone:</strong> {{ user.phone_number }}</span>
             </p>
 
-
-            <!--p>
-
-              <span><strong>First Name: </strong><span>{{ user.first_name }}</span>
-              <span><strong>Last Name: </strong><span>{{ user.last_name }}</span>
-              <span><strong>Email: </strong><span>{{ user.email }}</span>
-              <span><strong>Phone: </strong><span>{{ user.phone_number }}</span>
-
-            </p-->
-
-
-            <!--div class="user-row">
-              <strong>First Name</strong>
-              <span>{{ user.first_name }}</span>
-            </div>
-
-            <div class="user-row">
-              <strong>Last Name</strong>
-              <span>{{ user.last_name }}</span>
-            </div>
-
-            <div class="user-row">
-              <strong>Email</strong>
-              <span>{{ user.email }}</span>
-            </div>
-
-            <div class="user-row">
-              <strong>Phone</strong>
-              <span>{{ user.phone_number }}</span>
-            </div-->
-
-
           </div>
 
           {% endfor %}
@@ -1437,7 +1706,7 @@
 
         <div class="booking-widget" class="modal">
 
-          <h3 id="bike_info_title"> Motorbike Details </h3>
+          <h3 id="bike_info_title"> Motorbike Details</h3>
 
           <form method="POST" id="frmBikeDetails">
 
@@ -1481,7 +1750,7 @@
               <input type="hidden" id="user_id" value="{{ request.session.bikeuser_id }}">
 
 
-              <div class="bikecard" id="divimg" style="margin-bottom: 5px; margin-right: 5px;">
+              <div class="bikecard1" id="divimg" style="margin-bottom: 5px; margin-right: 5px;">
 
               </div>
 
@@ -1504,7 +1773,7 @@
         </div>
 
         <div class="booking-widget" id="divUserRegistration" class="modal">
-          <h3 id="user_hire_title"> Motorbike Hiring Details </h3>
+          <h3 id="user_hire_title" style="width:100%"> Motorbike Hiring Details </h3>
           <h2 id="user_hire_info" class="text-center mb-4">
             🏍 Hire Motorbike --- Please enter details to hire Motorbikes.
           </h2>
@@ -1540,12 +1809,12 @@
 
               <div class="form-group">
                 <label>Pickup Date</label>
-                <input type="date" id="pickup_date" name="pickup_date" required>
+                <input type="date" id="pickup_date" name="pickup_date" min="{{ today }}" required>
               </div>
 
               <div class="form-group">
                 <label>Return Date</label>
-                <input type="date" id="return_date" name="return_date" required>
+                <input type="date" id="return_date" name="return_date" min="{{ today }}" required>
               </div>
 
 
@@ -1563,11 +1832,17 @@
 
               <input type="hidden" id="bike_id" value="{{ bike.bikeid }}">
 
-
+              <div class="form-group">
+                <label>Accessories Selected: <span id="numaccessory">0</span></label><br>
+                <label>Accessory Cost: <span id="accessorycost">£0.00</span></label><br>
+                <label>Base Hire Cost: <span id="basehirecost">£0.00</span></label>
+              </div>
 
             </div>
 
+
             <hr>
+
             <div class="accessories" style=" margin-top:10px; margin-bottom:10px;">
 
               <label class="checkbox-card">
@@ -1586,29 +1861,13 @@
                 <span>🥾 Boots</span>
               </label>
 
-              <div class="form-group">
-                <label>Accessories Selected: <span id="numaccessory">0</span></label><br>
-                <label>Accessory Cost: <span id="accessorycost">£0.00</span></label><br>
-                <label>Base Hire Cost: <span id="basehirecost">£0.00</span></label>
-              </div>
-
-            </div>
-
-            <hr>
-
-            <div class="accessories" style=" margin-top:10px; margin-bottom:10px;">
-              <button type="button" class="hire-btn"
-                onclick="HireMotorbike (document.getElementById('frmMotorbikeHire'))">
+              <button type="button" class="btn" onclick="HireMotorbike (document.getElementById('frmMotorbikeHire'))">
                 Hire Now
               </button>
 
               <button id="btnAvailMotorbikes" type="button" class="btn">
                 Motorbikes
               </button>
-
-              <!--button id="btnCalculateRate" type="button" class="btn">
-                Calculate
-              </button-->
 
               <button type="button" class="btn" onclick="cancelSection('Motorbike_Hiring')">
                 Cancel
@@ -1618,17 +1877,58 @@
 
           </form>
 
-          <hr>
-
         </div>
 
       </section>
 
+      <section id="MotorBike_Signin" class="content-section" {% if UserSignin %}
+        style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
-      <section id="MotorBike_Signin" class="content-section" style=" display:none;">
+        <!--section id="MotorBike_Signin" class="content-section" style=" display:none;"-->
 
-        <div class="signin-container">
-          <h1>🏍️ Bike Wonders Sign In</h1>
+        <style>
+          .newsignin-container {
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 20px;
+          }
+
+          .newsignin-container input[type="text"],
+          .newsignin-container input[type="password"],
+          .newsignin-container input[type="email"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+          }
+
+          .newbutton-group {
+            display: flex;
+            /* Aligns children side by side */
+            gap: 10px;
+            /* Adds space between the buttons */
+            align-items: center;
+            /* Ensures they are vertically aligned */
+          }
+
+          .newbutton-group button {
+            flex: 1;
+            /* Each button takes equal space */
+            padding: 10px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+          }
+
+          .newsignin-container label {
+            margin-left: 5px;
+            /* Adds space between the label and the buttons */
+          }
+        </style>
+
+
+        <div class="newsignin-container">
+          <h2>🏍️ Bike Wonders Sign In</h2>
 
           <form id="frmSignin">
             {% csrf_token %}
@@ -1636,8 +1936,8 @@
             <div class="booking-widget">
 
               <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="username" name="username" placeholder="Enter Your Username" required>
+                <!--label>Username</label-->
+                <input type="text" id="username" name="username" placeholder="Enter Your Username" required hidden>
               </div>
 
               <div class="form-group">
@@ -1666,20 +1966,23 @@
 
       </section>
 
-      <section id="Motorbike_Error_Messages" class="content-section" style="display: none;">
+      <section id="Motorbike_Error_Messages" class="content-section" {% if messages %} style="display:block;" {% else %}
+        style="display:none;" {% endif %}>
 
         <h2>Motorbike Rental Bike Wonders</h2>
 
-        {% if messages %}
-        {% for message in messages %}
-        <div style="height:100%; width:100%" class="alert alert-{{ message.tags }} fade-message">
-          <h2>{{ message }}</h2>
-        </div>
+        <h2>This message will vanish in 5 seconds...</h2>
 
-        {% endfor %}
+        {% if messages %}
+        <div id="django-messages-container">
+          {% for message in messages %}
+          <div style="height:100%; width:100%" class="alert alert-{{ message.tags }} fade-message">
+            <h2>{{ message }}</h2>
+          </div>
+          {% endfor %}
+        </div>
         {% endif %}
 
-        <!-- This section will visibly display why your fields are failing -->
         {% if form.errors %}
         <div style="color: red; font-weight: bold;">
           Please fix the errors below:
@@ -1687,19 +1990,17 @@
         </div>
         {% endif %}
 
-
-        <button type="button" class="btn" onclick="cancelSection('Motorbike_Error_Messages')">
+        <!--button type="button" class="btn" onclick="cancelSection('Motorbike_Error_Messages')">
           Cancel
-        </button>
+        </button-->
 
       </section>
-
 
       <section id="Bike_Details_Section" class="content-section" style=" margin-bottom: 20px; display:none">
 
         <div class="booking-widget" class="modal">
 
-          <h3 id="bike_info_title"> Motorbike Details </h3>
+          <h3 id="bike_info_title" style="width:100%"> Motorbike Details </h3>
 
           <form id="frmMotorbikeDetails">
             {% csrf_token %}
@@ -1792,99 +2093,7 @@
       <section id="Motorbike_Booking" class="content-section" {% if show_motorbikebooking %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
-        <div class="booking-grid" style="padding-top: 10px;">
-
-          <div class="form-group">
-
-            <label style="color:whitesmoke"><strong style="color:black">Full Name:</strong>
-              {{ user.first_name }} {{ user.last_name }}
-            </label>
-
-            <label style="color:whitesmoke"><strong style="color:black">Phone:</strong>
-              {{ user.phone_number }}
-            </label>
-
-            <label style="color:whitesmoke"><strong style="color:black">Email:</strong>
-              {{ user.email }}
-            </label>
-
-            <label style="color:whitesmoke"><strong style="color:black">License :</strong>
-              {{ user.driving_licence_number }}
-            </label>
-
-            <label style="color:whitesmoke"><strong style="color:black">Address :</strong>
-              {{ user.address }}
-            </label>
-
-
-          </div>
-
-          <div class="form-group">
-            <label style="color:whitesmoke"><strong style="color:black">Booking Status:</strong>
-            </label>
-
-            <select name="booking_status" class="form-select">
-              {% for value, label in booking.STATUS_CHOICES %}
-
-              {% if booking.booking_status == value %}
-              <option value="{{ value }}" selected>{{ label }}</option>
-              {% else %}
-              <option value="{{ value }}">{{ label }}</option>
-              {% endif %}
-
-              {% endfor %}
-            </select>
-
-            <label style="color:whitesmoke"><strong style="color:black">Notes:</strong>
-            </label>
-
-            <textarea name="notes" class="form-control" rows="5" style="width:85%">{{ booking.notes }}</textarea>
-
-            <label style="color:whitesmoke"><strong style="color:black">Actions Needed:</strong>
-            </label>
-
-            <p>Status: {{ booking.booking_status }}</p>
-            <p>Actions count: {{ actions|length }}</p>
-            <form method="POST">
-              {% csrf_token %}
-
-              <select name="next_status" class="form-select">
-
-                <option value="">
-                  -- Select Action--
-                </option>
-
-                {% for value,label in actions %}
-
-                <option value="{{ value }}">
-                  {{ label }}
-                </option>
-
-                {% empty %}
-
-                <option disabled>
-                  No actions available
-                </option>
-
-                {% endfor %}
-
-              </select>
-
-              <button type="submit" class="btn btn-primary mt-2">
-                Update Status
-              </button>
-
-            </form>
-
-          </div>
-
-
-
-        </div>
-
-
-        <!-- Progress -->
-        <section class="progress-card">
+        <div class="content-section">
 
           <div class="booking-header">
 
@@ -1924,7 +2133,6 @@
 
 
           </div>
-
 
           <div class="booking-summary">
             <div>
@@ -1966,12 +2174,6 @@
 
           </div>
 
-
-
-          <h2>
-            Booking Progress
-          </h2>
-
           <div class="progress-tracker">
 
             {% with current=booking.booking_status %}
@@ -2004,145 +2206,108 @@
                 {% endwith %}
 
               </div>
-
-
-        </section>
-
-        <!-- Collection -->
-        <section class="details">
-
-          <div class="card">
-
-            <h3>
-              Pickup Date:
-            </h3>
-
-            <h2>
-              {{ booking.pickup_date }}
-            </h2>
-
-            <p>
-              09:00 AM
-            </p>
-
           </div>
 
-          <div class="card">
+          <div class="booking-grid" class="content-section" style="padding-top: 10px;">
 
-            <h3>
-              Branch
-            </h3>
+            <div class="form-group">
 
-            <h2>
-              Nottingham
-            </h2>
+              <label style="color:whitesmoke"><strong style="color:black">Full Name:</strong>
+                {{ user.first_name }} {{ user.last_name }}
+              </label>
 
-          </div>
+              <label style="color:whitesmoke"><strong style="color:black">Phone:</strong>
+                {{ user.phone_number }}
+              </label>
 
-          <div class="card">
+              <label style="color:whitesmoke"><strong style="color:black">Email:</strong>
+                {{ user.email }}
+              </label>
 
-            <h3>
-              Countdown
-            </h3>
+              <label style="color:whitesmoke"><strong style="color:black">License :</strong>
+                {{ user.driving_licence_number }}
+              </label>
 
-            <h2 id="countdown">
-              Loading...
-            </h2>
-
-          </div>
-
-        </section>
-
-      </section>
-
-      <section id="AllMotorbike_Booking" class="content-section" {% if show_allmotorbikebookings %}
-        style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
-
-        <div class="table-container">
-
-          <div class="header" style="padding-top: 10px;">
-            <h2>Motorbike Bookings</h2>
-
-            <form id="frmBikeBooking">
-              {% csrf_token %}
-              <table id="bookingsTable" class="table table-striped">
-
-                <thead>
-                  <tr>
-                    <th>Booking ID</th>
-                    <th>Customer Name</th>
-                    <th>Motorbike Model</th>
-                    <th>Pickup Date</th>
-                    <th>Return Date</th>
-                    <th>Status</th>
-                    <th>Total Price</th>
-                    <!--th>Actions</th-->
-                  </tr>
-                </thead>
-
-                <tbody>
+              <label style="color:whitesmoke"><strong style="color:black">Address :</strong>
+                {{ user.address }}
+              </label>
 
 
-                  {% for booking in bookings %}
-                  <tr id="selectedrow{{booking.id}}" data-booking-Id="{{ booking.id }}"
-                    onclick="getuserbooking(document.getElementById('frmBikeBooking'), this)">
-                    <td>
-                      {{ booking.id }}
-                    </td>
+            </div>
 
-                    <td>
-                      {{ booking.rentaluser.first_name }}
-                      {{ booking.rentaluser.last_name }}
-                    </td>
 
-                    <td>
-                      {{ booking.motorbike.bike_model }}
-                    </td>
+            <div class="form-group-reg">
+              <label style="color:whitesmoke"><strong style="color:black">Booking Status:</strong>
+              </label>
 
-                    <td>
-                      {{ booking.pickup_date }}
-                    </td>
+              <select name="booking_status" class="form-select">
+                {% for value, label in booking.STATUS_CHOICES %}
 
-                    <td>
-                      {{ booking.return_date }}
-                    </td>
+                {% if booking.booking_status == value %}
+                <option value="{{ value }}" selected>{{ label }}</option>
+                {% else %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endif %}
 
-                    <td>
-                      {{ booking.booking_status }}
-                    </td>
+                {% endfor %}
+              </select>
 
-                    <td>
-                      £{{ booking.total_price }}
-                    </td>
+              <label style="color:whitesmoke"><strong style="color:black">Notes:</strong>
+              </label>
 
-                    <!--td>
 
-                    <button type="button" class="edit-btn">
-                      <a href="{% url 'motorbike_rental:show_booking_details' booking.id %}">
-                        <i class="fas fa-eye" alt="View Booking">View</i>
-                      </a>
-                    </button>
+              <textarea name="notes" class="form-control" rows="5" style="width:85%">{{ booking.notes }}</textarea>
 
-                  </td-->
+              <label style="color:whitesmoke"><strong style="color:black">Actions Needed:</strong>
+              </label>
 
-                  </tr>
+              <!--p>Status: {{ booking.booking_status }}</p>
+               <p>Actions count: {{ actions|length }}</p-->
+              <form method="POST">
+                {% csrf_token %}
+
+                <select name="next_status" class="form-select">
+
+                  <option value="">
+                    -- Select Action--
+                  </option>
+
+                  {% for value,label in actions %}
+
+                  <option value="{{ value }}">
+                    {{ label }}
+                  </option>
 
                   {% empty %}
 
-                  <tr>
-                    <td colspan="8">
-                      No bookings found.
-                    </td>
-                  </tr>
+                  <option disabled>
+                    No actions available
+                  </option>
 
                   {% endfor %}
 
-                </tbody>
+                </select>
 
-              </table>
-            </form>
+                <div class="button-group">
+                  <button type="submit" class="btn btn-primary">
+                    Update Status
+                  </button>
+
+                  <button type="button" class="btn"
+                    onclick="execUserAction(this.form, `{% url 'motorbike_rental:all_bookings' %}`)">
+                    Bookings
+                  </button>
+
+                </div>
+              </form>
+
+            </div>
+
+
           </div>
+
         </div>
+
 
       </section>
 
@@ -2206,8 +2371,6 @@
   </div>
 
 
-
-
   <footer class="container">
 
     <!-- Top Bar: Dynamic Engagement Banner -->
@@ -2223,25 +2386,27 @@
     </div>
 
 
+
     <div class="motorbikescard">
 
-      <div class="bikecard">
+      <!--div class="bikecard" style=" background-color:red; width:100%; height:50%"-->
+      <div class="bikecardfooter">
         <img alt="Motorbike" src="https://images.pexels.com/photos/2569465/pexels-photo-2569465.jpeg" />
 
       </div>
 
 
-      <div class="bikecard" style="width:100%">
+      <div class="bikecardfooter">
         <img alt="Motorbike" src="https://images.pexels.com/photos/23524278/pexels-photo-23524278.jpeg" />
 
       </div>
 
-      <div class="bikecard" style="width:100%">
+      <div class="bikecardfooter">
         <img alt="Motorbike" src="https://images.pexels.com/photos/30979731/pexels-photo-30979731.jpeg" />
 
       </div>
 
-      <div class="bikecard" style="width:100%">
+      <div class="bikecardfooter">
         <img alt="Motorbike" src="https://images.pexels.com/photos/13869680/pexels-photo-13869680.jpeg" />
 
       </div>
@@ -2300,28 +2465,42 @@
 
 
   <script>
+    // Wait for the page to load fully
+    document.addEventListener("DOMContentLoaded", function () {
 
-    /*
-        document.addEventListener("DOMContentLoaded", function () {
-          const messageBox = document.getElementById("message-box");
-    
-          if (messageBox) {
-    
-            setTimeout(function () {
-    
-              messageBox.style.opacity = "0";
-    
-              setTimeout(function () {
-                messageBox.style.display = "none";
-              }, 600);
-    
-            }, 5000);
-    
-          }
-    
-        });
-    
-    */
+      const pickupDate = document.getElementById("pickup_date");
+      const returnDate = document.getElementById("return_date");
+
+      pickupDate.addEventListener("change", function () {
+
+        returnDate.min = pickupDate.value;
+
+        if (returnDate.value && returnDate.value <= pickupDate.value) {
+          returnDate.value = "";
+        }
+
+      });
+
+
+
+      const messageSection = document.getElementById('Motorbike_Error_Messages');
+      const messagesContainer = document.getElementById('django-messages-container');
+
+      // If messages exist, automatically hide the section after 5 seconds so it doesn't linger
+      if (messagesContainer) {
+        setTimeout(function () {
+          cancelSection('Motorbike_Error_Messages');
+        }, 5000); // 5000 milliseconds = 5 seconds
+      }
+    });
+
+    // Your existing cancel function (ensuring it properly hides the element)
+    function cancelSection(sectionId) {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.style.display = 'none';
+      }
+    }
   </script>
 
 </body>

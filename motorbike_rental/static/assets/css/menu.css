@@ -63,10 +63,11 @@ nav {
 /* Dropdown */
 .dropdownsubmenu {
   position: relative;
+  z-index: 20;
 }
 
 .submenu {
-  position: absolute;
+  position: relative;
   display: none;
   top: 100%;
   left: 0;

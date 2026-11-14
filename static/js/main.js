@@ -1234,7 +1234,7 @@ function UserHiringMotorbike(frm) {
 }
 
 function searchItems(searchInput, listContainer) {
-  // alert("Search value " + searchInput);
+  //alert("Search value " + searchInput);
 
   const filterText = searchInput.toLowerCase();
   const items = listContainer.querySelectorAll("p");
@@ -1277,6 +1277,7 @@ function searchItems(searchInput, listContainer) {
 // 2. Main reusable function to execute the text search
 
 function searchDivItems(searchInput, listContainer) {
+  alert("Searching in " + listContainer.id + " for: " + searchInput);
   // Grab search value and force lowercase for case-insensitivity
   const filterText = searchInput.toLowerCase();
 
@@ -1304,6 +1305,7 @@ function searchDivItems(searchInput, listContainer) {
 }
 
 function searchMotorbikes() {
+  //alert("Searching in bikeTable for: " + searchInput.value);
   const filter = searchInput.value.toLowerCase();
 
   const rows = document.querySelectorAll("#bikeTable tbody tr");
@@ -1326,12 +1328,12 @@ window.addEventListener("keydown", function (event) {
     // Check the ID of the element that triggered the Enter key
     switch (event.target.id) {
       case "searchInput":
-        //alert("Enter pressed inside the Search Box!");
+        alert("Enter pressed inside the Search Box!");
         searchMotorbikes(); // Triggers your search function
         break;
 
       case "searchStatus":
-        //alert("Enter pressed inside the Search Box!");
+        alert("Enter pressed inside the Search Box!");
         filterMotorbikes(); // Triggers your search function
         break;
     }
@@ -1418,6 +1420,7 @@ usrpass2.addEventListener("input", () => {
 });
 
 function filterMotorbikes() {
+  //alert("Filtering motorbikes based on search and status selection");
   const query = searchStatus.value.trim().toLowerCase();
   const selectedStatus = statusSelect.value.trim().toLowerCase();
 

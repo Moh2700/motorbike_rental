@@ -3,11 +3,6 @@ const deleteForm = document.getElementById("deleteForm");
 const modalText = document.getElementById("modalText");
 const navLinks = document.getElementById("mnuMotorbikes");
 
-//const AddEditBikeModal = document.getElementById("AddEditBikeModal");
-//const AddEditBikeForm = document.getElementById("AddEditBikeForm");
-
-//const AvailableBookings = document.getElementById("submnuAvailBookings");
-
 const inputStatus = document.getElementById("searchStatus");
 const statusSelect = document.getElementById("bike_status");
 const bikeCards = document.querySelectorAll(".bikecard");
@@ -406,6 +401,35 @@ function showuserdetails(container, userElement) {
   */
 }
 
+function DeleteRecord(id, strRecordname) {
+  modal.style.display = "flex";
+  modalText.innerHTML = `Are you sure you want to delete 
+  <b>${strRecordname} </b>?`;
+  //${container["last_name"].value}</b>?`;
+
+  // modalText.innerHTML = `Are you sure you want to delete
+  //<b>${container["first_name"].value}
+  //${container["last_name"].value}</b>?`;
+
+  const buttons = document.querySelectorAll(".modal-buttons button");
+
+  buttons.forEach((button) => {
+    if (button.id === "btnDelete") {
+      button.addEventListener("click", () => {
+        container.method = "POST";
+        container.action = `/motorbike_rental/delete_bikeuser/${id}/`;
+        container.submit();
+      });
+    }
+
+    if (button.id === "btnCancel") {
+      button.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+    }
+  });
+}
+
 function DeleteUser(container, userid) {
   modal.style.display = "flex";
   modalText.innerHTML = `Are you sure you want to delete <b>${container["first_name"].value} ${container["last_name"].value}</b>?`;
@@ -649,7 +673,7 @@ function confirmRegistration() {
 }
 
 function showprogSection(showsection) {
-  // alert("You have selected " + showsection);
+  //alert("You have selected " + showsection);
 
   var oSection = document.getElementsByTagName("section");
   for (var i = 0; i <= oSection.length; i++) {
@@ -1205,6 +1229,7 @@ function searchDivItems(searchInput, listContainer) {
 }
 
 function searchMotorbikes() {
+  alert("Searching motorbikes based on search input");
   const filter = searchInput.value.toLowerCase();
 
   const rows = document.querySelectorAll("#bikeTable tbody tr");
@@ -1348,6 +1373,7 @@ usrpass2.addEventListener("input", () => {
 });
 
 function filterMotorbikes() {
+  //alert("Filtering motorbikes based on status and search input");
   const query = searchStatus.value.trim().toLowerCase();
   const selectedStatus = statusSelect.value.trim().toLowerCase();
 

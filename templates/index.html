@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bike Wonders</title>
+  <title>Bike Wonders XXXXXXXX </title>
 
   <!--link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"-->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -365,7 +365,7 @@
 
         <div class="booking-widget" id="divUserRegistration" class="modal">
 
-          <h3 id="User_reg_title"> User Registration Details </h3>
+          <h3 id="User_reg_title"> User Registration Details XXX </h3>
 
           <h2 id="user_reg_info" class="text-center mb-4">
             🏍 Create Account --- Register to hire motorbikes quickly and securely.
@@ -1013,6 +1013,7 @@
           cursor: pointer;
         }
 
+        /*
         .usersearch {
           margin-bottom: 10px;
           padding: 5px;
@@ -1020,6 +1021,7 @@
           border: 1px solid #ccc;
           width: 100%;
         }
+          */
 
         .messages-container {
           margin: 20px 0;
@@ -1119,6 +1121,51 @@
           opacity: 0.45;
         }
       </style>
+
+      <style>
+        /* Container box styling */
+        .usersearch {
+          background-color: #6c63ff;
+          margin-bottom: 10px;
+          padding: 10px;
+          border-radius: 5px;
+        }
+
+        /* Flexbox wrapper to align elements facing each other */
+        .search-form-group {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-top: 5px;
+          margin-bottom: 5px;
+        }
+
+        /* Input box styling */
+        .search-input {
+          flex-grow: 1;
+          padding: 8px 12px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          font-size: 14px;
+          outline: none;
+          transition: border-color 0.2s ease-in-out;
+        }
+
+        /* Input focus effect (Optional but highly recommended) */
+        .search-input:focus {
+          border-color: #3b35a2;
+          box-shadow: 0 0 5px rgba(108, 99, 255, 0.5);
+        }
+
+        /* Button styling specific to the search row */
+        .search-btn {
+          white-space: nowrap;
+          padding: 8px 16px;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+      </style>
+
 
       <section id="Motorbike_Users_Listing" class="content-section" {% if AllUsers %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
