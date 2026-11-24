@@ -1257,7 +1257,7 @@ function searchItems(searchInput, listContainer) {
   switch (listContainer.id) {
     case "userlist":
       // clear previous highlights and show all items before searching
-      //alert(filterText);
+
       searchDivItems(filterText, listContainer);
       //clearSearchInput(searchInput, listContainer);
       break;

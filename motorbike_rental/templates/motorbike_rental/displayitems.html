@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search and Select Items</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        /* Search box */
+
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #1976d2;
+        }
+
+        /* Search results */
+
+        #resultsContainer {
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-result {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .search-result:last-child {
+            border-bottom: none;
+        }
+
+        .search-result:hover {
+            background: #e8f1ff;
+        }
+
+        .search-result strong {
+            color: #1976d2;
+        }
+
+        .search-result small {
+            color: #777;
+        }
+
+        .no-results {
+            padding: 15px;
+            text-align: center;
+            color: #dc3545;
+        }
+
+        /* Form */
+
+        .form-section {
+            margin-top: 25px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .save-btn {
+            background: #198754;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Search Motorbikes</h2>
+
+        <!-- Search input -->
+
+        <div class="search-section">
+
+            <input type="text" id="searchInput" class="search-input" placeholder="Search motorbikes..."
+                autocomplete="off">
+
+            <!-- Search results -->
+
+            <div id="resultsContainer"></div>
+
+        </div>
+
+
+        <!-- Selected motorbike form -->
+
+        <div class="form-section">
+
+            <h2>Motorbike Details</h2>
+
+            <form id="bikeForm">
+
+                <div class="form-group">
+
+                    <label>Bike ID</label>
+
+                    <input type="text" id="bikeId" name="bikeId" readonly>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Bike Name</label>
+
+                    <input type="text" id="bikeName" name="bikeName">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Category</label>
+
+                    <input type="text" id="bikeCategory" name="bikeCategory">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Status</label>
+
+                    <input type="text" id="bikeStatus" name="bikeStatus">
+
+                </div>
+
+
+                <div class="buttons">
+
+                    <button type="button" class="clear-btn" id="clearBtn">
+                        Clear
+                    </button>
+
+                    <button type="submit" class="save-btn">
+                        Submit
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Sample motorbike data
+
+        const items = [
+
+            {
+                id: 1,
+                name: "Honda CBR 600",
+                category: "Sports Bike",
+                status: "Available"
+            },
+
+            {
+                id: 2,
+                name: "Yamaha R1",
+                category: "Sports Bike",
+                status: "Hired"
+            },
+
+            {
+                id: 3,
+                name: "Kawasaki Ninja 650",
+                category: "Sports Bike",
+                status: "Available"
+            },
+
+            {
+                id: 4,
+                name: "BMW GS 1250",
+                category: "Adventure Bike",
+                status: "Available"
+            },
+
+            {
+                id: 5,
+                name: "Honda CB500",
+                category: "Street Bike",
+                status: "Hired"
+            }
+
+        ];
+
+
+        // HTML elements
+
+        const searchInput = document.getElementById("searchInput");
+
+        const resultsContainer = document.getElementById("resultsContainer");
+
+        const bikeForm = document.getElementById("bikeForm");
+
+        const clearBtn = document.getElementById("clearBtn");
+
+
+        // Display all items initially
+
+        displayResults(items);
+
+
+        // Search event
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.toLowerCase().trim();
+
+            const filteredItems = items.filter(item => {
+
+                return (
+
+                    item.name.toLowerCase().includes(searchValue) ||
+
+                    item.category.toLowerCase().includes(searchValue) ||
+
+                    item.status.toLowerCase().includes(searchValue)
+
+                );
+
+            });
+
+            displayResults(filteredItems);
+
+        });
+
+
+        // Display search results
+
+        function displayResults(results) {
+
+            resultsContainer.innerHTML = "";
+
+            if (results.length === 0) {
+
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        No matching motorbikes found.
+                    </div>
+                `;
+
+                resultsContainer.style.display = "block";
+
+                return;
+
+            }
+
+
+            results.forEach(item => {
+
+                const result = document.createElement("div");
+
+                result.className = "search-result";
+
+                result.innerHTML = `
+                    <strong>${item.name}</strong>
+                    <small>
+                        ID: ${item.id} |
+                        ${item.category} |
+                        ${item.status}
+                    </small>
+                `;
+
+
+                // CLICK EVENT
+
+                result.addEventListener("click", function () {
+
+                    selectItem(item);
+
+                });
+
+
+                resultsContainer.appendChild(result);
+
+            });
+
+
+            resultsContainer.style.display = "block";
+
+        }
+
+
+        // Populate form when a result is clicked
+
+        function selectItem(item) {
+
+            document.getElementById("bikeId").value = item.id;
+
+            document.getElementById("bikeName").value = item.name;
+
+            document.getElementById("bikeCategory").value = item.category;
+
+            document.getElementById("bikeStatus").value = item.status;
+
+
+            // Display selected item in search box
+
+            searchInput.value = item.name;
+
+
+            // Hide search results
+
+            resultsContainer.style.display = "none";
+
+
+            console.log("Selected motorbike:", item);
+
+        }
+
+
+        // Clear form
+
+        clearBtn.addEventListener("click", function () {
+
+            bikeForm.reset();
+
+            searchInput.value = "";
+
+            resultsContainer.style.display = "none";
+
+        });
+
+
+        // Example form submission
+
+        bikeForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const selectedBikeId = document.getElementById("bikeId").value;
+
+            if (!selectedBikeId) {
+
+                alert("Please select a motorbike first.");
+
+                return;
+
+            }
+
+            alert("Selected motorbike ID: " + selectedBikeId);
+
+        });
+
+    </script>
+
+</body>
+
+</html>

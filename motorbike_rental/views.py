@@ -65,6 +65,7 @@ def login_view(request):
 				
 			else:
 				messages.error(request, "Invalid login details.")
+				return redirect('/motorbike_rental/go_signin')
 				
 
 		except bikeuser.DoesNotExist:
@@ -536,7 +537,6 @@ def booking_details(request, bike_id):
 	
 	return render(request, "motorbike_rental/index.html", context)  
 	
-
 def users_by_role(request, role):
 	users = bikeuser.objects.filter(role__iexact=role)
 
@@ -550,10 +550,52 @@ def users_by_role(request, role):
 		"motorbike_rental/index.html",
 		context
 	)    
+
+def manage_users(request):
+
+    users = bikeuser.objects.all().order_by("first_name", "last_name")
+
+    role = request.session.get("bikeuser_role", "").lower()
+
+    if role in ["staff", "admin"]:
+
+        context = {
+            "userlist": users,
+            "MotorbikeUsers": True,
+        }
+
+        return render(
+            request,
+            "motorbike_rental/index.html",
+            context
+        )
+
+    else:
+        return redirect("motorbike_rental:index")
+
+
+'''
+def manage_users(request):	
+	users = bikeuser.objects.all().order_by("first_name", "last_name")
+	role = request.session.get("bikeuser_role")
+	# user_id = request.session.get("bikeuser_id")
+
 	
+	if role in ["staff", "admin"]:		
+		context= {	
+				"userlist": users,
+				"MotorbikeUsers": True,
+	}
+		
+	return render(
+		request,
+		"motorbike_rental/index.html",
+		context
+	)    
+
+'''
 def user_list(request):
 	users = bikeuser.objects.all().order_by("first_name", "last_name")
-
 	role = request.session.get("bikeuser_role")
 	user_id = request.session.get("bikeuser_id")
 
@@ -627,6 +669,8 @@ def motorbike_list(request):
 		print(booking.rentaluser.first_name)
 		print(booking.rentaluser.last_name)
 	'''
+
+	bike_users = bikeuser.objects.all().order_by("first_name", "last_name")
 	motorbikes = tblmotorbike.objects.all().order_by(
 		"bike_make",
 		"bike_model"
@@ -643,6 +687,7 @@ def motorbike_list(request):
 		"visitor": False,
 		"booking": active_bookings,
 		"bikeslist": motorbikes,
+		"bike_users": bike_users,  # <-- Added for the dropdown
 	}
 
 	return render(
@@ -650,7 +695,6 @@ def motorbike_list(request):
 		"motorbike_rental/index.html",
 		context
 	)
-
 
 def get_user_profile(request):
 	bikeuser_id = request.session.get("bikeuser_id")
@@ -671,6 +715,24 @@ def get_user_profile(request):
 	}
 	print("User Profile Context:", context)  # Debugging line 
 	return render(request, "motorbike_rental/index.html", context)
+
+def get_bikeuser_details(request, user_id):
+
+    user = get_object_or_404(bikeuser, id=user_id)
+
+    data = {
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "role": user.role,
+        "email": user.email,
+        "phone_number": user.phone_number,
+        "driving_licence_number": user.driving_licence_number,
+        "address": user.address,
+        "username": user.username,
+        "birthdate": user.date_of_birth,
+    }
+
+    return JsonResponse(data)
 
 def get_user_details(request):
 

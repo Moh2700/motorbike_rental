@@ -296,10 +296,6 @@ function checkRegistration() {
   // return { Proceed: true, message: "Validation OK." };
 }
 
-function showalert() {
-  alert("");
-}
-
 function revealPassword(inputtype) {
   var x = inputtype;
   if (x.type === "password") {
@@ -426,7 +422,12 @@ function showbikedetails(container, bikeElement) {
 }
 
 function showuserdetails(container, userElement) {
-  //alert("You have selected to view user details for xxxxx ");
+  //========= for testing =============
+  /*
+  for (const [key, value] of Object.entries(userElement.dataset)) {
+    alert(key + ": " + value);
+  }
+ */
 
   let data = userElement.dataset;
 
@@ -436,22 +437,24 @@ function showuserdetails(container, userElement) {
   container["phone_number"].value = data.userphone;
   container["username"].value = data.username;
   container["password"].value = data.userpassword;
-  container["password2"].value = data.userpassword2;
+
   container["user_id"].value = data.userid;
   container["driving_licence_number"].value = data.userdrivinglicence;
   container["date_of_birth"].value = data.userdateofbirth;
-  container["role"].value = data.userrole;
-  // anotherf code here for role
   container["address"].value = data.useraddress;
 
-  // Scroll to the form
-  //const form = document.getElementById("HireMotorbikeForm");
+  container["bikeusers"].options[container["bikeusers"].selectedIndex].text =
+    data.userfirstname + " " + data.userlastname;
 
+  container["role"].options[container["role"].selectedIndex].text =
+    data.userrole;
+
+  /*
   container.scrollIntoView({
     behavior: "smooth",
     block: "start",
   });
-
+ */
   container["first_name"].focus();
   document.getElementById("frmUser").elements["first_name"].focus();
 
@@ -553,19 +556,12 @@ function getuserbooking(frm, element) {
 
 function getuserdetails(userElement) {
   const container = document.getElementById("frmUser");
-
   let data = userElement.dataset;
-
-  // const id = userElement.dataset.userid;
-  // const firstname = userElement.dataset.firstname;
-  // const email = userElement.dataset.email;
-  // const lastname = userElement.dataset.lastname;
 
   /*
   for (const key in userElement.dataset) {
     alert(key + " = " + userElement.dataset[key]);
   }
-
   */
 
   container["user_id"].value = data.userid;
@@ -582,9 +578,14 @@ function getuserdetails(userElement) {
   container["user_id"].value = data.userid;
   container["driving_licence_number"].value = data.userdrivinglicence;
   container["date_of_birth"].value = data.userdateofbirth;
-  container["role"].value = data.userrole;
+  //container["role"].value = data.userrole;
+  container["role"].options[container["role"].selectedIndex].text =
+    data.userrole;
   container["address"].value = data.useraddress;
-  //container["first_name"].focus();
+
+  container["bikeusers"].options[container["bikeusers"].selectedIndex].text =
+    data.userfirstname + " " + data.userlastname;
+
   document.getElementById("frmUser")["first_name"].focus();
 
   showprogSection("Motorbike_Users");
@@ -857,6 +858,7 @@ function clearformdata(frm) {
   const selects = frm.querySelectorAll("select");
   selects.forEach((select) => {
     select.selectedIndex = 0; // Forces it back to "-- Choose a status --"
+    //alert("@@@@@@@@");
   });
 }
 
@@ -1169,6 +1171,44 @@ function loginUser(frm) {
   }
 }
 
+function validateDates(pickupDateStr, returnDateStr) {
+  // 1. Get today's date at midnight (local time)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // 2. Parse the input strings (expects "YYYY-MM-DD" format)
+  // Adding 'T00:00:00' prevents timezone shifting bugs
+  const pickupDate = new Date(`${pickupDateStr}T00:00:00`);
+  const returnDate = new Date(`${returnDateStr}T00:00:00`);
+
+  // 3. Check if dates are valid
+  if (isNaN(pickupDate) || isNaN(returnDate)) {
+    return {
+      valid: false,
+      message: "Please select both pickup and return dates.",
+    };
+  }
+
+  // 4. Check that pickup date is not in the past
+  if (pickupDate < today) {
+    return { valid: false, message: "Pickup date cannot be in the past." };
+  }
+
+  // 5. Check that return date is not before the pickup date
+  if (returnDate < pickupDate) {
+    return {
+      valid: false,
+      message: "Return date cannot be earlier than the pickup date.",
+    };
+  }
+
+  return { valid: true, message: "Dates are valid." };
+}
+
+//const result = validateDates("2026-11-20", "2026-11-25");
+//console.log(result.valid); // true
+//console.log(result.message); // "Dates are valid."
+
 function HireMotorbike(frm) {
   /*
   const bikeUserId = JSON.parse(
@@ -1188,9 +1228,17 @@ function HireMotorbike(frm) {
 
   */
 
-  frm.method = "POST";
-  frm.action = `/motorbike_rental/hire_motorbike/${frm["bike_id"].value}/`;
-  frm.submit();
+  const result = validateDates(
+    frm["pickup_date"].value,
+    frm["return_date"].value,
+  );
+  if (result.valid) {
+    frm.method = "POST";
+    frm.action = `/motorbike_rental/hire_motorbike/${frm["bike_id"].value}/`;
+    frm.submit();
+  } else {
+    alert(result.message);
+  }
 }
 
 function updateMotorbikeStatus(frm) {
@@ -1207,6 +1255,76 @@ function loadMotorbikeBooking(frm) {
 
 function viewMotorbikeBooking(frm) {
   showprogSection("Motorbike_Booking");
+}
+
+function getUserAccount() {
+  const frm = document.getElementById("frmUser");
+  const userId = frm.elements["bikeusers"].value;
+
+  if (!userId) {
+    return;
+  }
+
+  fetch(`/motorbike_rental/get_bikeuser_details/${userId}/`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Could not retrieve user details");
+      }
+
+      return response.json();
+    })
+    .then((data) => {
+      frm.elements["last_name"].value = data.last_name;
+      frm.elements["first_name"].value = data.first_name;
+      frm.elements["email"].value = data.email;
+      frm.elements["phone_number"].value = data.phone_number;
+      frm.elements["username"].value = data.username;
+      frm.elements["password"].value = data.password;
+      frm.elements["phone_number"].value = data.phone_number;
+      frm.elements["driving_licence_number"].value =
+        data.driving_licence_number;
+      frm.elements["date_of_birth"].value = data.birthdate;
+      frm.elements["role"].value = data.role;
+      frm.elements["address"].value = data.address;
+    })
+
+    .catch((error) => {
+      console.error("Error fetching user details:", error);
+    });
+}
+
+function getUserHireDetails() {
+  const frm = document.getElementById("frmMotorbikeHire");
+  const userId = frm.elements["bikeusers"].value;
+
+  if (!userId) {
+    return;
+  }
+
+  fetch(`/motorbike_rental/get_bikeuser_details/${userId}/`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Could not retrieve user details");
+      }
+
+      return response.json();
+    })
+    .then((data) => {
+      document.getElementById("logemail").value = data.email;
+      document.getElementById("logphone").value = data.phone_number;
+      document.getElementById("loglicence").value = data.driving_licence_number;
+
+      if (
+        (document.getElementById("userRole").value || "").toLowerCase() ===
+        "admin"
+      ) {
+        document.getElementById("divlogfullname").style.display = "none";
+      }
+    })
+
+    .catch((error) => {
+      console.error("Error fetching user details:", error);
+    });
 }
 
 function getUserCredentials() {
@@ -1257,12 +1375,13 @@ function searchItems(searchInput, listContainer) {
     return; // Exit early if divuserlist exists
   }
  */
+  //alert(JSON.stringify(listContainer.dataset.data));
+
   switch (listContainer.id) {
     case "userlist":
       // clear previous highlights and show all items before searching
-      //alert(filterText);
       searchDivItems(filterText, listContainer);
-      //clearSearchInput(searchInput, listContainer);
+
       break;
     case "bikeTable":
       searchMotorbikes();
@@ -1283,11 +1402,11 @@ function searchDivItems(searchInput, listContainer) {
   // Grab search value and force lowercase for case-insensitivity
   const filterText = searchInput.toLowerCase();
 
-  //alert(listContainer.id);
-
   // Target paragraph elements strictly contained within our container layout
   const paragraphs = listContainer.querySelectorAll("p");
   //const paragraphs = listContainer.querySelectorAll("#divuserlist .card-info");
+
+  let found = false;
 
   paragraphs.forEach((p) => {
     p.style.display = "block";
@@ -1295,30 +1414,104 @@ function searchDivItems(searchInput, listContainer) {
     p.style.color = "";
   });
 
+  const resultsContainer = document.getElementById("resultsContainer");
+  const headingResults = document.getElementById("headingResults");
+
+  resultsContainer.innerHTML = "";
+  headingResults.innerHTML = "";
+
   // Loop through every text block inside the container
   paragraphs.forEach((p) => {
     const itemText = p.textContent.toLowerCase();
     //alert("Content: " + itemText + " item" + filterText);
     // Check if paragraph text includes our search string
     if (itemText.includes(filterText) && filterText.trim() !== "") {
+      //let data = p.dataset;
+      found = true;
       p.style.display = "block"; // Display match
       p.style.backgroundColor = "#6c63ff"; // Highlight match
       p.style.color = "white";
       p.style.fontFamily = "Montserrat, sans-serif";
       p.style.fontWeight = "200";
+
+      displayresult(resultsContainer, p);
+
+      /*
       p.scrollIntoView({
         behavior: "smooth",
         block: "center",
       });
+      */
+      //result = "<br>" + p;
 
-      p.setAttribute("tabindex", "-1");
-      p.focus();
+      // p.setAttribute("tabindex", "-1");
+      // p.focus();
 
       return; // Exit the current iteration early since we found a match
-    } else {
-      p.style.display = "block"; // Hide mismatch
     }
   });
+
+  if (found == false) {
+    resultsContainer.innerHTML = "";
+    headingResults.innerHTML = "";
+
+    clearformdata(document.getElementById("frmUser"));
+
+    document.getElementById("frmUser").elements["bikeusers"].options[
+      document.getElementById("frmUser")["bikeusers"].selectedIndex
+    ].text = "";
+    document.getElementById("frmUser").elements["role"].options[
+      document.getElementById("frmUser")["role"].selectedIndex
+    ].text = "";
+  } else {
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Double Click to View User Account Details";
+
+    heading.style.color = "white";
+    heading.style.padding = "10px";
+    heading.style.backgroundColor = "#493399";
+    heading.style.borderRadius = "8px";
+
+    headingResults.appendChild(heading);
+  }
+}
+
+function displayresult(resultsContainer, p) {
+  const result = document.createElement("p");
+  result.innerHTML = p.innerHTML;
+
+  result.style.display = "block";
+  result.style.backgroundColor = p.style.backgroundColor;
+  result.style.color = p.style.color;
+  result.style.backgroundColor = "#6c63ff";
+
+  result.style.display = "block";
+  result.style.padding = "10px";
+  result.style.cursor = "pointer";
+
+  // Mouse over event
+  result.addEventListener("mouseover", function () {
+    result.style.backgroundColor = "#493399";
+    result.style.color = "#ffffff";
+  });
+
+  // Mouse out event
+  result.addEventListener("mouseout", function () {
+    result.style.backgroundColor = p.style.backgroundColor || "#ffffff";
+    result.style.color = p.style.color || "#333333";
+  });
+
+  result.addEventListener("click", function () {
+    let data = p.dataset;
+
+    showuserdetails(
+      document.getElementById("frmUser"),
+      document.getElementById(`selecteduser${data.userid}`),
+    );
+  });
+
+  resultsContainer.appendChild(result);
 }
 
 function searchMotorbikes() {
@@ -1438,6 +1631,39 @@ usrpass2.addEventListener("input", () => {
 });
 
 function filterMotorbikes() {
+  const query = searchStatus.value.trim().toLowerCase();
+  const selectedStatus = statusSelect.value.trim().toLowerCase();
+
+  bikeCards.forEach((card) => {
+    const bikeImage = card.querySelector("img");
+    if (!bikeImage) return;
+
+    const make = (bikeImage.dataset.bikemake || "").toLowerCase();
+    const model = (bikeImage.dataset.bikemodel || "").toLowerCase();
+
+    // Check make/model search
+    const matchesSearch = make.includes(query) || model.includes(query);
+
+    // Get booking statuses inside the card
+    const bookingStatuses = card.querySelectorAll(".status");
+
+    let matchesStatus = selectedStatus === "" || selectedStatus === "all";
+
+    bookingStatuses.forEach((element) => {
+      //alert("");
+      const status = element.textContent.trim().toLowerCase();
+
+      if (status === selectedStatus) {
+        matchesStatus = true;
+      }
+    });
+
+    // Display matching cards
+    card.style.display = matchesSearch && matchesStatus ? "" : "none";
+  });
+}
+
+function filterMotorbikesold() {
   //alert("Filtering motorbikes based on search and status selection.");
   const query = searchStatus.value.trim().toLowerCase();
   const selectedStatus = statusSelect.value.trim().toLowerCase();
@@ -1468,6 +1694,12 @@ function filterMotorbikes() {
       card.style.display = "block";
     } else {
       card.style.display = "none";
+    }
+
+    alert("" + status);
+
+    if (selectedStatus == "Pending") {
+      alert("found");
     }
   });
 }
@@ -1622,9 +1854,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  highlightTableRows();
+  // highlightTableRows();
 
-  highlightTableRows("bookingsTable");
+  // highlightTableRows("bookingsTable");
 });
 
 //const menu = document.getElementById("navigation-items");

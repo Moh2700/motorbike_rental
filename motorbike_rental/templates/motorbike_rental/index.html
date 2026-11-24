@@ -18,6 +18,17 @@
   <script defer type="text/javascript" src="{% static 'jsfile/main.js' %}?v=1.0.1"></script>
 
 
+  {% comment %}
+  <p>Role: [{{ request.session.bikeuser_role }}]</p>
+  <p>Lowercase role: [{{ request.session.bikeuser_role|lower }}]</p>
+
+  {% if request.session.bikeuser_role|lower == "admin" %}
+  <p style="color:green;">ADMIN CONDITION WORKING</p>
+  {% else %}
+  <p style="color:red;">ADMIN CONDITION NOT WORKING</p>
+  {% endif %}
+  {% endcomment %}
+
 
   <style>
     .pending {
@@ -41,7 +52,7 @@
     }
 
     .active {
-      background-color: #3b35a2;
+      /*background-color: #3b35a2;*/
       color: white;
     }
 
@@ -650,6 +661,9 @@
     background-attachment: fixed; 
 ">
 
+
+
+
   <div id="loggeduser">
     <input type="hidden" id="userRole" value="{{ request.session.bikeuser_role }}">
     <input type="hidden" id="logusername" value="{{ request.session.bikeuser_username }}">
@@ -698,19 +712,14 @@
               SignIn
             </a>
 
-            <!--a href="javascript:void(0);"
-              onclick="showprogSection('MotorBike_Signin'); return false;">
-              SignIn
-            </a-->
+
           </li>
 
           <li id="mnuRegistration" class="menu-item">
             <a href="{% url 'motorbike_rental:go_registration' %}">
               Registration
             </a>
-            <!--a href="javascript:void(0);" onclick="showprogSection('User_Registration'); return false;">
-              Registration
-            </a-->
+
           </li>
 
 
@@ -771,10 +780,18 @@
 
             <ul id="submnuUsers" class="submenu" onmouseout="toggle_visibility('submnuUsers')">
 
+
               <li class="menu-item">
-                <a href="javascript:void(0);" onclick="showprogSection('Motorbike_Users'); return false;">
+
+                <!--a href="javascript:void(0);" onclick="showprogSection('Motorbike_Users'); return false;">
+                  Manage Users
+                </a-->
+
+                <a href="{% url 'motorbike_rental:manage_users' %}">
                   Manage Users
                 </a>
+
+
               </li>
 
               <li style="width:150px;" id="submnuMembersListing">
@@ -816,9 +833,14 @@
 
           <li id="mnuUsers" class="dropdownsubmenu menu-item">
 
-            <a href="javascript:void(0);" onclick="toggleSubmenu(event)">
+            <!--a href="javascript:void(0);" onclick="toggleSubmenu(event)">
+              Users
+            </a-->
+
+            <a href="{% url 'motorbike_rental:manage_users' %}">
               Users
             </a>
+
 
             <ul id="submnuUsers" class="submenu" onmouseout="toggle_visibility('submnuUsers')">
 
@@ -892,7 +914,7 @@
 
               <li class="menu-item">
                 <a href="{% url 'motorbike_rental:get_user_profile' %}">
-                  Change my Profile
+                  Change Profile
                 </a>
               </li>
 
@@ -908,8 +930,6 @@
           <li style="cursor: pointer" class="menu-item">
             <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
               {% csrf_token %}
-              <!--a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))"
-                class="confirm-delete-btn">LogOut</a-->
 
               <a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))">LogOut</a>
 
@@ -928,7 +948,7 @@
 
     </header>
 
-    <main class="site-contentxxx">
+    <main>
 
       <!-- Delete Modal -->
       <div id="deleteModal" class="modal">
@@ -975,6 +995,110 @@
         </div>
       </div>
 
+      <style>
+        /* Responsive table container */
+
+        .table-responsive {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          margin-top: 10px;
+        }
+
+        /* Table styling */
+
+        #bookingsTable {
+          width: 100%;
+          min-width: 850px;
+          border-collapse: collapse;
+          background: #fff;
+        }
+
+        #bookingsTable th,
+        #bookingsTable td {
+          padding: 12px 10px;
+          text-align: left;
+          white-space: nowrap;
+          border-bottom: 1px solid #eee;
+        }
+
+        #bookingsTable th {
+          background: #493399;
+          color: white;
+        }
+
+        #bookingsTable tbody tr:hover {
+          background: #f4f1ff;
+        }
+
+        /* Action buttons */
+
+        #bookingsTable .action-buttons {
+          display: flex;
+          gap: 8px;
+        }
+
+        #bookingsTable .action-buttons button {
+          border: none;
+          padding: 8px 10px;
+          border-radius: 5px;
+          cursor: pointer;
+        }
+
+        .table-responsive {
+          width: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-x;
+          cursor: grab;
+        }
+
+        #bookingsTable {
+          min-width: 850px;
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        .table-responsive {
+          scrollbar-width: thin;
+          scrollbar-color: #493399 #eee;
+        }
+
+        /* Mobile */
+
+        @media screen and (max-width: 768px) {
+
+          .content-section {
+            width: 100%;
+            max-width: 100%;
+            padding: 10px;
+            overflow: hidden;
+          }
+
+          .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+          }
+
+          #bookingsTable {
+            min-width: 850px;
+          }
+
+          #bookingsTable th,
+          #bookingsTable td {
+            padding: 10px 8px;
+            font-size: 13px;
+          }
+
+          .header h2 {
+            font-size: 19px;
+          }
+
+        }
+      </style>
+
+
       <section id="AllMotorbike_Booking" class="content-section" {% if show_allmotorbikebookings %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
@@ -986,87 +1110,92 @@
 
           <form id="frmBikeBooking">
             {% csrf_token %}
-            <table id="bookingsTable" style="padding-top: 10px;">
 
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Model</th>
-                  <th>Pickup Date</th>
-                  <th>Return Date</th>
-                  <th>Status</th>
-                  <th>Total Price</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+            <div class="table-responsive">
+              <table id="bookingsTable" style="padding-top: 10px;">
 
-              <tbody>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Model</th>
+                    <th>Pickup Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Total Price</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
 
-                {% for booking in bookings %}
+                <tbody>
 
-                <tr id="selectedrow{{booking.id}}" data-booking-Id="{{ booking.id }}">
+                  {% for booking in bookings %}
 
-                  <td>
-                    {{ booking.id }}
-                  </td>
+                  <tr id="selectedrow{{booking.id}}" data-booking-Id="{{ booking.id }}">
 
-                  <td>
-                    {{ booking.rentaluser.first_name }}
-                    {{ booking.rentaluser.last_name }}
-                  </td>
+                    <td>
+                      {{ booking.id }}
+                    </td>
 
-                  <td>
-                    {{ booking.motorbike.bike_model }}
-                  </td>
+                    <td>
+                      {{ booking.rentaluser.first_name }}
+                      {{ booking.rentaluser.last_name }}
+                    </td>
 
-                  <td>
-                    {{ booking.pickup_date }}
-                  </td>
+                    <td>
+                      {{ booking.motorbike.bike_model }}
+                    </td>
 
-                  <td>
-                    {{ booking.return_date }}
-                  </td>
+                    <td>
+                      {{ booking.pickup_date }}
+                    </td>
 
-                  <td>
-                    <span class="status {{ booking.booking_status }}">
-                      {{ booking.booking_status }}
-                    </span>
-                  </td>
+                    <td>
+                      {{ booking.return_date }}
+                    </td>
 
-                  <td>
-                    £{{ booking.total_price }}
-                  </td>
+                    <td>
+                      <span class="status {{ booking.booking_status }}">
+                        {{ booking.booking_status }}
+                      </span>
+                    </td>
 
-                  <td>
-                    <button type="button"
-                      onclick="DeleteRecord(document.getElementById('frmBikeBooking'), '{{ booking.motorbike.bike_model }} {{ booking.motorbike.bike_make }}', `/motorbike_rental/delete_booking/{{booking.id}}/`)">
-                      <i class="fas fa-trash" alt="Delete Booking"></i>
-                    </button>
+                    <td>
+                      £{{ booking.total_price }}
+                    </td>
 
-                    <button type="button">
-                      <a href="{% url 'motorbike_rental:show_booking_details' booking.id %}">
-                        <i class="fas fa-eye" alt="View Booking"></i>
-                      </a>
-                    </button>
+                    <td>
+                      <button type="button"
+                        onclick="DeleteRecord(document.getElementById('frmBikeBooking'), '{{ booking.motorbike.bike_model }} {{ booking.motorbike.bike_make }}', `/motorbike_rental/delete_booking/{{booking.id}}/`)">
+                        <i class="fas fa-trash" alt="Delete Booking"></i>
+                      </button>
 
-                  </td>
+                      <button type="button">
+                        <a href="{% url 'motorbike_rental:show_booking_details' booking.id %}">
+                          <i class="fas fa-eye" alt="View Booking"></i>
+                        </a>
+                      </button>
 
-                </tr>
+                    </td>
 
-                {% empty %}
+                  </tr>
 
-                <tr>
-                  <td colspan="8">
-                    No bookings found.
-                  </td>
-                </tr>
+                  {% empty %}
 
-                {% endfor %}
+                  <tr>
+                    <td colspan="8">
+                      No bookings found.
+                    </td>
+                  </tr>
 
-              </tbody>
+                  {% endfor %}
 
-            </table>
+                </tbody>
+
+              </table>
+
+            </div>
+
           </form>
 
         </div>
@@ -1193,13 +1322,8 @@
                 <th>Year</th>
                 <th>Status</th>
                 <th>Rate</th>
-
-                {% if request.session.bikeuser_role == 'admin' %}
-
-                <!--th>Booking</th-->
                 <th>Actions</th>
 
-                {%endif %}
               </tr>
             </thead>
 
@@ -1212,8 +1336,35 @@
               <tr id="selectedbike{{bike.id}}" data-bikeid="{{ bike.id }}" data-bikemake="{{ bike.bike_make }}"
                 data-bikemodel="{{ bike.bike_model  }}" data-bikeyear="{{ bike.bike_year }}"
                 data-bikestatus="{{ bike.bike_status }}" data-bikeplatenumber="{{ bike.bike_plate_number }}"
-                data-bikeimgsrc="{{ bike.bike_imgsrc }}" data-bikedailyrate="{{ bike.bike_daily_rate  }}"
-                onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
+                data-bikeimgsrc="{{ bike.bike_imgsrc }}" data-bikedailyrate="{{ bike.bike_daily_rate  }}">
+
+                {% if bike.current_bookings %}
+
+                {% else %}
+                <td>{{ bike.bike_make }}</td>
+                <td>{{ bike.bike_model }}</td>
+                <td>{{ bike.bike_plate_number }}</td>
+                <td>{{ bike.bike_year }}</td>
+                <td>
+                  <span class="status available">
+                    available
+                  </span>
+                </td>
+                <td>£{{ bike.bike_daily_rate }}</td>
+
+                <td>
+                  <button type="button" class="delete-btn"
+                    onclick="DeleteMotorbike(document.getElementById('selectedbike{{bike.id}}'))">
+                    <i class="fa fa-trash" alt="Delete Booking"></i>
+                  </button>
+
+                  <button type="button"
+                    onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
+                    <i class="fas fa-eye" alt="View Booking">View</i>
+                  </button>
+
+                </td>
+                {% endif %}
 
 
                 {% elif request.session.bikeuser_role == 'admin' %}
@@ -1223,55 +1374,59 @@
                 data-bikestatus="{{ bike.bike_status }}" data-bikeplatenumber="{{ bike.bike_plate_number }}"
                 data-bikeimgsrc="{{ bike.bike_imgsrc }}" data-bikedailyrate="{{ bike.bike_daily_rate  }}">
 
-
-                {% endif %}
+                {% if bike.current_bookings %}
 
                 <td>{{ bike.bike_make }}</td>
                 <td>{{ bike.bike_model }}</td>
                 <td>{{ bike.bike_plate_number }}</td>
                 <td>{{ bike.bike_year }}</td>
 
-
-                {% if bike.current_bookings %}
-
                 {% for booking in bike.current_bookings %}
-
                 <td>
                   <span class="status {{ booking.booking_status }}">
                     {{ booking.booking_status }}
                   </span>
                 </td>
 
+                <td>£{{ bike.bike_daily_rate }}</td>
+                <td colspan="2">
+
+                  <button type="button" colspan="2">
+                    <a href="{% url 'motorbike_rental:show_booking_details' booking.id %}">
+                      <i class="fas fa-eye" alt="View Booking">Booking</i>
+                    </a>
+                  </button>
+
+                </td>
+
                 {% endfor %}
 
                 {% else %}
-
+                <td>{{ bike.bike_make }}</td>
+                <td>{{ bike.bike_model }}</td>
+                <td>{{ bike.bike_plate_number }}</td>
+                <td>{{ bike.bike_year }}</td>
                 <td>
                   <span class="status available">
                     available
                   </span>
                 </td>
 
-                {% endif %}
-
                 <td>£{{ bike.bike_daily_rate }}</td>
 
-                {% if request.session.bikeuser_role == 'admin' %}
-
                 <td>
-
                   <button type="button" class="delete-btn"
                     onclick="DeleteMotorbike(document.getElementById('selectedbike{{bike.id}}'))">
-                    <i class="fa fa-trash"></i>
+                    <i class="fa fa-trash" alt="Delete Booking"></i>
                   </button>
-
-
 
                   <button type="button"
                     onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
-                    <i class="fas fa-eye" alt="View Booking"></i>
+                    <i class="fas fa-eye" alt="View Booking">View</i>
                   </button>
+
                 </td>
+                {% endif %}
 
                 {% endif %}
 
@@ -1284,7 +1439,6 @@
 
       </section>
 
-
       <section id="Motorbike_Listing" class="content-section" {% if visitor %} style="display:block; padding-top:20px;"
         {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
@@ -1293,8 +1447,8 @@
 
           <select class="box-two" id="bike_status" name="bike_status" onchange="filterMotorbikes()">
 
-            <option value="">All Statuses</option>
-
+            <option value="">Motorbike Statuses</option>
+            <option value="available">available</option>
             {% for value, label in bike_statuses %}
             <option value="{{ value }}">
               {{ label }}
@@ -1302,19 +1456,14 @@
             {% endfor %}
 
           </select>
-          <!--select class="box-two" id="bike_status" name="bike_status" onchange="filterMotorbikes()">
-            <option value="">All Statuses</option>
-            <option value="available">Available</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="rented">Rented</option>
-          </select-->
+
         </div>
 
         <div class="motorbikescard">
 
           {% for bike in bikeslist %}
 
-          <div class="bikecard" id="bikecard{{ bike.id }}">
+          <div class="bikecard" id="bikecard">
 
             <img alt="{{ bike.bike_model }}" src="{{ bike.bike_imgsrc }}" data-bikeid="{{ bike.id }}"
               data-bikemake="{{ bike.bike_make }}" data-bikemodel="{{ bike.bike_model  }}"
@@ -1361,16 +1510,103 @@
 
       </section>
 
+
+      <style>
+        .usersearch {
+          border-radius: 10px;
+          padding: 5px;
+          background-color: #9b1c1c;
+        }
+
+        /* Input box styling */
+        .search-input {
+          flex-grow: 1;
+          max-width: auto;
+          padding: 8px 12px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          font-size: 14px;
+          outline: none;
+          color: #28a745;
+          transition: border-color 0.2s ease-in-out;
+        }
+
+        #divUserSearch {
+          border-radius: 10px;
+          padding: 5px;
+          background-color: #6c63ff;
+        }
+
+        #divUserSearch input {
+          flex-grow: 1;
+          max-width: auto;
+          padding: 5px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          font-size: 14px;
+          outline: none;
+          color: #28a745;
+          transition: border-color 0.2s ease-in-out;
+        }
+
+        #divUserSearch button {
+
+          margin-top: 10px;
+          padding: 10px;
+          background: #ff3c00;
+          border: none;
+          color: white;
+          cursor: pointer;
+          border-radius: 5px;
+          font-weight: bold;
+        }
+
+        .btnSearch {
+          margin-top: 10px;
+          padding: 10px;
+          background: #ff3c00;
+          border: none;
+          color: white;
+          cursor: pointer;
+          border-radius: 5px;
+          font-weight: bold;
+        }
+      </style>
+
       <section id="Motorbike_Users" class="content-section" {% if MotorbikeUsers %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
+        <h3 id="User_reg_title">🏍 Account Details </h3>
+
+        <!--h2 id="user_reg_info" class="text-center mb-4">
+           View Account
+        </h2-->
+
+        {% if request.session.bikeuser_role not in "customer, Customer" %}
+
+        <div id="divUserSearch">
+
+          <div id="headingResults">
+
+          </div>
+
+          <input type="text" class="search-input" id="userInput" placeholder="Search users..." />
+
+          <button type="button" id="searchUsers" class="search-btn"
+            onclick="searchItems(document.getElementById('userInput').value, document.getElementById('userlist'))">
+            Search
+          </button>
+
+          <div id="resultsContainer">
+            <br>
+
+          </div>
+
+        </div>
+
+        {% endif %}
+
         <div class="booking-widget" id="divUserDetails" class="modal" style="display:block">
-
-          <h3 id="User_reg_title"> User Account Details </h3>
-
-          <h2 id="user_reg_info" class="text-center mb-4">
-            🏍 View Account
-          </h2>
 
           {% if bikeuser %}
           <form method="POST" action="{% url 'motorbike_rental:edit_bikeuser' user.id %}" id="frmUser">
@@ -1383,6 +1619,23 @@
               {% endif %}
 
               <div class="booking-grid">
+
+                {% if request.session.bikeuser_role|lower in "admin staff" %}
+
+                <div class="form-group">
+                  <label>Full Name </label>
+                  <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
+                    name="bikeusers" onchange="getUserAccount()">
+                    <option value="" selected>Select a user...</option>
+                    {% for user in userlist %}
+                    <option value="{{ user.id }}">
+                      {{ user.first_name }} {{ user.last_name }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                {% endif %}
 
                 <div class="form-group">
                   <label>First Name</label>
@@ -1459,10 +1712,16 @@
 
                 {% if request.session.bikeuser_role not in "customer, Customer" %}
 
-                <button id="btnshowMembers" type="button" class="btn"
+                <!--button id="btnshowMembers" type="button" class="btn"
                   onclick="makeaselection('Motorbike_Users_Listing')">
                   Members
+                </button-->
+                <button type="button" class="btn">
+                  <a href="{% url 'motorbike_rental:user_list'  %}" class="btn">
+                    Memebers
+                  </a>
                 </button>
+
 
                 {% endif %}
 
@@ -1499,73 +1758,8 @@
 
         <br>
 
-        <style>
-          /* Container box styling */
-          .usersearch {
-            background-color: #6c63ff;
-            margin-bottom: 10px;
-            padding: 10px;
-            border-radius: 5px;
-          }
+        <div class="card" id="userlist" style="display:none">
 
-          /* Flexbox wrapper to align elements facing each other */
-          .search-form-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 5px;
-            margin-bottom: 5px;
-          }
-
-          /* Input box styling */
-          .search-input {
-            flex-grow: 1;
-            padding: 8px 12px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s ease-in-out;
-          }
-
-          /* Input focus effect (Optional but highly recommended) */
-          .search-input:focus {
-            border-color: #3b35a2;
-            box-shadow: 0 0 5px rgba(108, 99, 255, 0.5);
-          }
-
-          /* Button styling specific to the search row */
-          .search-btn {
-            white-space: nowrap;
-            padding: 8px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-          }
-        </style>
-
-
-        {% if request.session.bikeuser_role not in "customer, Customer" %}
-
-
-        <div class="usersearch" id="divUserSearch" style="display:block;">
-          <div class="search-form-group">
-
-            <input type="text" class="search-input" id="userInput" placeholder="Search users..." />
-
-            <button type="button" id="searchUsers" class="btn search-btn"
-              onclick="searchItems(document.getElementById('userInput').value, document.getElementById('userlist'))">
-              Search
-            </button>
-
-          </div>
-        </div>
-
-
-
-        {% endif %}
-        <br>
-
-        <div class="card" id="userlist" style="display:block">
 
           <h2 style="color:white; padding: 10px; background-color: #493399; border-radius: 8px;">Bike Wonders Users
             listing --- Double Click to View User Account Details </h2>
@@ -1580,10 +1774,8 @@
             data-userdateofbirth="{{ user.date_of_birth|date:'Y-m-d' }}" data-useraddress="{{ user.address }}"
             data-userrole="{{ user.role }}">
 
-            <div
-              onclick="showuserdetails(document.getElementById('frmUser'), document.getElementById('selecteduser{{user.id}}'));"
-              class="userrow">
-              <p style="font-size: 0.92rem; font-weight: 600;">
+            <div id="memberrow" class="userrow">
+              <p style="font-size: 0.92rem; font-weight: 600;" data-userid="{{ user.id }}">
                 <strong> {{user.first_name}} {{ user.last_name }} email: {{ user.email}}
                   phone: {{ user.phone_number }} </strong>
               </p>
@@ -1772,7 +1964,7 @@
 
         </div>
 
-        <div class="booking-widget" id="divUserRegistration" class="modal">
+        <div class="booking-widget " id="divUserRegistration" class="modal">
           <h3 id="user_hire_title" style="width:100%"> Motorbike Hiring Details </h3>
           <h2 id="user_hire_info" class="text-center mb-4">
             🏍 Hire Motorbike --- Please enter details to hire Motorbikes.
@@ -1784,27 +1976,45 @@
 
             <div class="booking-grid">
 
+              {% if request.session.bikeuser_role|lower == "admin" or request.session.bikeuser_role|lower == "staff" %}
 
               <div class="form-group">
                 <label>Full Name</label>
+                <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
+                  name="bikeusers" onchange="getUserHireDetails()">
+                  <option value="" selected disabled>Select a user...</option>
+                  {% for user in bike_users %}
+                  <option value="{{ user.id }}">
+                    {{ user.first_name }} {{ user.last_name }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              {% else %}
+
+              <div class="form-group" id="divlogfullname">
+                <label>Full Name</label>
                 <input type="text" id="logfull_name" name="full_name"
-                  value="{{ loguser.first_name }}  {{ loguser.last_name }}" required>
+                  value="{{ loguser.first_name }}  {{ loguser.last_name }}" required readonly>
               </div>
 
+              {% endif %}
+
               <div class="form-group">
+
                 <label>Email</label>
-                <input type="email" id="logemail" name="email" value="{{ loguser.email }}" required>
+                <input type="email" id="logemail" name="email" value="{{ loguser.email }}" required readonly>
               </div>
 
               <div class="form-group">
                 <label>Phone Number</label>
-                <input type="tel" id="logphone" name="phone" value="{{ loguser.phone_number }}" required>
+                <input type="tel" id="logphone" name="phone" value="{{ loguser.phone_number }}" readonly required>
               </div>
 
               <div class="form-group">
                 <label>Driving Licence</label>
                 <input type="text" id="loglicence" name="licence_number" value="{{ loguser.driving_licence_number }}"
-                  required>
+                  required readonly>
               </div>
 
               <div class="form-group">
@@ -2293,10 +2503,17 @@
                     Update Status
                   </button>
 
+
                   <button type="button" class="btn"
                     onclick="execUserAction(this.form, `{% url 'motorbike_rental:all_bookings' %}`)">
                     Bookings
                   </button>
+
+
+                  <!--button type="button" class="btn"
+                    onclick="execUserAction(this.form, '{% url 'motorbike_rental:all_bookings' %}')">
+                    Bookings
+                  </button-->
 
                 </div>
               </form>

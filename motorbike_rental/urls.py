@@ -12,9 +12,15 @@ urlpatterns = [
     path('go_dashboard/', views.go_dashboard, name='go_dashboard'),
     path('motorbike_list/', views.motorbike_list, name='motorbike_list'),
     path('user_list/', views.user_list, name='user_list'),
+    path('manage_users/', views.manage_users, name='manage_users'),
     path('logout/', views.logout_view, name='logout'),
     path('get_user_details/', views.get_user_details, name='get_user_details'),
     path('get_user_profile/', views.get_user_profile, name='get_user_profile'),
+    path(
+        'get_bikeuser_details/<int:user_id>/',
+        views.get_bikeuser_details,
+        name='get_bikeuser_details'
+    ),
     path(
         'delete_booking/<int:booking_id>/',
         views.delete_booking,
@@ -45,7 +51,11 @@ urlpatterns = [
         views.show_booking_details,
         name='show_booking_details',
     ),
-    path('delete_motorbike/<int:bike_id>/', views.delete_motorbike, name='delete_motorbike'),
+    path(
+        'delete_motorbike/<int:bike_id>/',
+        views.delete_motorbike,
+        name='delete_motorbike'
+    ),
     path('registeruser/', views.registeruser, name='registeruser'),
     path('add_motorbike/', views.add_motorbike, name='add_motorbike',),
     path(
