@@ -1,0 +1,16 @@
+### put this at the root directory
+npx eslint static/js/mainjslint.js -f html -o eslint-report.html
+
+### put this report at the static templated to be able to view on the browser
+npx eslint static/js/mainjslint.js -f html -o eslint-report.html
+
+#### Here all js files
+npx eslint "static/js/**/*.js" --format html --output-file motorbike_rental/templates/motorbike_rental/eslint-report.html
+
+#### remove a folder from a repository and keep it on a computer
+### but put the folder in gitignore to stop from uploading
+
+git rm -r --cached motorbike_rental/dump
+
+### removing a folder from repository
+git rm -r motorbike_rental\static\people

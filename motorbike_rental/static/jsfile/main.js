@@ -1152,19 +1152,19 @@ function logOutUser(event, frm) {
 }
 
 function loginUser(frm) {
-  const username = frm.username.value.trim();
+  const email = frm.email.value.trim();
   const password = frm.password.value.trim();
 
   const csrf = frm.querySelector('input[name="csrfmiddlewaretoken"]');
 
-  if (!username || !password) {
-    alert("Please enter both a username and password.");
+  if (!email || !password) {
+    alert("Please enter both an email and password.");
     return false;
   } else if (!csrf) {
     alert("No CSRF token found.");
     return;
   } else {
-    event.preventDefault();
+    //event.preventDefault();
     frm.method = "POST";
     frm.action = "/motorbike_rental/login/";
     frm.submit();
@@ -1367,15 +1367,6 @@ function searchItems(searchInput, listContainer) {
     searchDivItems(filterText, listContainer);
     return; // Exit early if input is empty or whitespace
   }
-
-  /*
-  if (document.getElementById("divuserlist").style.display == "grid") {
-    searchDivItems(searchInput, document.getElementById("divuserlist"));
-    // clearSearchInput(searchInput, document.getElementById("divuserlist"));
-    return; // Exit early if divuserlist exists
-  }
- */
-  //alert(JSON.stringify(listContainer.dataset.data));
 
   switch (listContainer.id) {
     case "userlist":

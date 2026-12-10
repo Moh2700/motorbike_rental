@@ -1,13 +1,17 @@
 
 from django.db import models
-from django.utils import timezone
+# from django.utils import timezone
 import uuid
 
 class tblmotorbike (models.Model):
     bike_make = models.CharField(max_length=20)
     bike_model = models.CharField(max_length=10)
     bike_year = models.CharField(max_length=10)
-    bike_price = models.CharField(max_length=10, blank=True, null=True)
+    bike_price = models.CharField(
+        max_length=10,
+        blank=True,
+        null=True
+    )
     bike_imgsrc = models.TextField()
 
     STATUS_CHOICES = [
@@ -40,28 +44,14 @@ class tblmotorbike (models.Model):
             f"{self.bike_year} {self.bike_imgsrc}"
         )
 
-
-class motorbike (models.Model):
-    bike_make = models.CharField(max_length=20)
-    bike_model = models.CharField(max_length=10)
-    bike_year = models.CharField(max_length=10)
-    bike_imgsrc = models.CharField(max_length=255)
-
-
-    def __str__(self):
-        return (
-            f"{self.bike_make} {self.bike_model} "
-            f"{self.bike_year} {self.bike_imgsrc}"
-        )
-
-
 class bikeuser(models.Model):
     first_name = models.CharField(max_length=30)
     last_name = models.CharField(max_length=30)
     email = models.EmailField(blank=True, null=True)
     address = models.TextField(blank=True, null=True)
-    username = models.CharField(blank=True, null=True, max_length=30)
-    password = models.CharField(blank=True, null=True, max_length=30)
+    username = models.CharField(unique=True, blank=True, 
+                                null=True, max_length=30)
+    password = models.CharField(blank=True, null=True, max_length=128)
   
     ROLE_CHOICES = [
         ('customer', 'Customer'),
@@ -84,6 +74,20 @@ class bikeuser(models.Model):
 def generate_booking_reference():
     return "BK-" + str(uuid.uuid4())[:8].upper()
 
+
+class motorbike (models.Model):
+    bike_make = models.CharField(max_length=20)
+    bike_model = models.CharField(max_length=10)
+    bike_year = models.CharField(max_length=10)
+    bike_imgsrc = models.CharField(max_length=255)
+
+
+    def __str__(self):
+        return (
+            f"{self.bike_make} {self.bike_model} "
+            f"{self.bike_year} {self.bike_imgsrc}"
+        )
+
 class Booking(models.Model):
 
     rentaluser = models.ForeignKey(
@@ -103,7 +107,6 @@ class Booking(models.Model):
         max_digits=10,
         decimal_places=2
     )
-  
     booking_date = models.DateTimeField(
         auto_now_add=True
     )
@@ -178,8 +181,8 @@ class Booking(models.Model):
         return f"{self.rentaluser.username} - {self.motorbike.bike_model}"
 
 
-def save(self, *args, **kwargs):
-    if not self.booking_reference:
-        self.booking_reference = "BK-" + str(uuid.uuid4())[:8].upper()
+    def save(self, *args, **kwargs):
+        if not self.booking_reference:
+            self.booking_reference = "BK-" + str(uuid.uuid4())[:8].upper()
 
-    super().save(*args, **kwargs)
+        super().save(*args, **kwargs)

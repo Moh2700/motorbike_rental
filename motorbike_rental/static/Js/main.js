@@ -1006,6 +1006,9 @@ function logOutUser(event, frm) {
 }
 
 function loginUser(frm) {
+  alert(frm.id);
+  return;
+
   const username = frm.username.value.trim();
   const password = frm.password.value.trim();
   if (!username || !password) {

@@ -5,12 +5,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic.base import TemplateView
 from django.contrib import messages
 from datetime import datetime
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import IntegrityError
 import logging
-from django.urls import reverse
-from django.db.models import Q, Prefetch
+import django.db.models
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.db.models import Q
 
 logger = logging.getLogger(__name__)
 
@@ -19,12 +21,65 @@ def logout_view(request):
 
 	# Completely wipes out the session dictionary data instantly
 	request.session.flush()
-	messages.info (request, "You have been logged out successfully.")
-	#return redirect('motorbike_rental:index')
-	return redirect('/motorbike_rental/go_signin')  # Redirect to the login page after logout
-
+	messages.info(request, 'You have been logged out successfully.')
+	# Redirect to the login page after logout
+	return redirect('/motorbike_rental/go_signin')
 
 @never_cache
+def login_view(request):
+
+    # If the user is already logged in, bypass the login page
+    if 'bikeuser_id' in request.session:
+        return redirect('motorbike_rental:index')
+
+    if request.method == "POST":
+
+        # Clear any existing session
+        request.session.flush()
+
+        # username_input = request.POST.get("username", "").strip()
+        email_input = request.POST.get("email", "").strip()
+        password_input = request.POST.get("password", "")
+
+        # Accept either username or email
+        # login_input = password_input or email_input
+
+        # Check required fields
+        if not email_input or not password_input:
+            messages.error(
+                request,
+                "Please enter your username/email and password."
+            )
+            return redirect('/motorbike_rental/go_signin')
+
+        # Find account by username or email
+        user = bikeuser.objects.filter(
+             email__iexact=email_input
+        ).first()
+
+        # Verify the hashed password
+        if user and check_password(password_input, user.password):
+
+            messages.success(
+                request,
+                f"Login successful: {user.first_name} {user.last_name}"
+            )
+
+            # Store user information in the session
+            request.session["bikeuser_id"] = user.id
+            request.session["bikeuser_username"] = user.username
+            request.session["bikeuser_role"] = user.role.lower()
+            request.session["bikeuser_first_name"] = user.first_name
+            request.session["bikeuser_last_name"] = user.last_name
+
+            return redirect('/motorbike_rental/go_dashboard')
+
+        messages.error(request, "Invalid login details.")
+        return redirect('/motorbike_rental/go_signin')
+
+    return render(request, "motorbike_rental/index.html")
+
+'''
 def login_view(request):
 	# If the user is already logged in, bypass the login page
 	if 'bikeuser_id' in request.session:
@@ -75,6 +130,7 @@ def login_view(request):
 			
 	return render(request, "motorbike_rental/index.html")
 
+'''
 
 class IndexView(TemplateView):
 
@@ -108,7 +164,7 @@ class IndexView(TemplateView):
                 "bike_make",
                 "bike_model"
             ).prefetch_related(
-                Prefetch(
+                django.db.models.Prefetch(
                     "bookings",
                     queryset=active_bookings,
                     to_attr="current_bookings"
@@ -144,7 +200,6 @@ class IndexView(TemplateView):
             #print("Visitor detected: No user session found.", context)
 
         return context
-
 
 def show_booking_details(request, booking_id):
 
@@ -301,6 +356,9 @@ def all_bookings(request):
 			"motorbike_rental/index.html",
 			context
 	)
+
+def jsvalidation(request):
+	return render(request, "motorbike_rental/eslint-report.html")
 
 def motorbike_detail(request, bike_id):
 	#motorbike = get_object_or_404(tblmotorbike, id=bike_id)
@@ -573,27 +631,6 @@ def manage_users(request):
     else:
         return redirect("motorbike_rental:index")
 
-
-'''
-def manage_users(request):	
-	users = bikeuser.objects.all().order_by("first_name", "last_name")
-	role = request.session.get("bikeuser_role")
-	# user_id = request.session.get("bikeuser_id")
-
-	
-	if role in ["staff", "admin"]:		
-		context= {	
-				"userlist": users,
-				"MotorbikeUsers": True,
-	}
-		
-	return render(
-		request,
-		"motorbike_rental/index.html",
-		context
-	)    
-
-'''
 def user_list(request):
 	users = bikeuser.objects.all().order_by("first_name", "last_name")
 	role = request.session.get("bikeuser_role")
@@ -647,7 +684,6 @@ def go_dashboard(request):
 	return render(request, "motorbike_rental/index.html", context)
 
 def motorbike_list(request): 
-   
 	active_bookings = Booking.objects.filter(
 		booking_status__in=[
 			"pending",
@@ -675,7 +711,7 @@ def motorbike_list(request):
 		"bike_make",
 		"bike_model"
 	).prefetch_related(
-		Prefetch(
+		django.db.models.Prefetch(
 		   "bookings",
 			queryset=active_bookings,
 			to_attr="current_bookings"
@@ -751,6 +787,207 @@ def get_user_details(request):
 		"address": user.address,
 	})
 
+
+def hire_motorbike(request, bike_id):
+
+    bike = get_object_or_404(tblmotorbike, id=bike_id)
+
+    today = timezone.localdate()
+
+    # Only process POST requests
+    if request.method != "POST":
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Get booking dates
+    datepickup = request.POST.get("pickup_date", "").strip()
+    datereturn = request.POST.get("return_date", "").strip()
+
+    # Check that both dates have been supplied
+    if not datepickup or not datereturn:
+
+        messages.error(
+            request,
+            "Please select both pickup and return dates."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Convert and validate dates
+    try:
+
+        pickup_date = datetime.strptime(
+            datepickup, "%Y-%m-%d"
+        ).date()
+
+        return_date = datetime.strptime(
+            datereturn, "%Y-%m-%d"
+        ).date()
+
+    except (ValueError, TypeError):
+
+        messages.error(
+            request,
+            "Invalid booking dates. Please check your dates and try again."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Check pickup date is not in the past
+    if pickup_date < today:
+
+        messages.error(
+            request,
+            "Pickup date cannot be in the past. Please select a valid date."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Check return date is after pickup date
+    if return_date <= pickup_date:
+
+        messages.error(
+            request,
+            "Return date must be after the pickup date. Please select a valid date."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Check whether this motorbike is already booked
+    # for the selected rental period
+    unavailable_statuses = [
+        "pending",
+        "approved",
+        "preparing",
+        "ready",
+        "active",
+    ]
+
+    existing_booking = Booking.objects.filter(
+        motorbike=bike,
+        booking_status__in=unavailable_statuses,
+        pickup_date__lt=return_date,
+        return_date__gt=pickup_date
+    ).exists()
+
+    if existing_booking:
+
+        messages.error(
+            request,
+            "Sorry! This motorbike is already booked "
+            "for some or all of your selected dates. "
+            "Please choose different dates."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Check customer login
+    bikeuser_id = request.session.get('bikeuser_id')
+
+    if not bikeuser_id:
+
+        messages.error(
+            request,
+            "Please log in to finalize your rental booking."
+        )
+
+        return redirect('/motorbike_rental/go_dashboard')
+
+    rentaluser = get_object_or_404(
+        bikeuser,
+        id=bikeuser_id
+    )
+
+    # Check that a daily rental rate exists
+    if bike.bike_daily_rate is None:
+
+        messages.error(
+            request,
+            "The rental price for this motorbike is currently unavailable."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {
+                'bike': bike,
+                'today': today
+            }
+        )
+
+    # Calculate rental duration
+    calculated_days = (
+        return_date - pickup_date
+    ).days
+
+    # Calculate rental price
+    calculated_price = (
+        calculated_days * bike.bike_daily_rate
+    )
+
+    # Create booking
+    Booking.objects.create(
+        rentaluser=rentaluser,
+        motorbike=bike,
+        pickup_date=pickup_date,
+        return_date=return_date,
+        total_days=calculated_days,
+        total_price=calculated_price,
+        booking_status="pending",
+        hiring_status="request"
+    )
+
+    messages.success(
+        request,
+        f"Successfully requested rental for "
+        f"{bike.bike_make} {bike.bike_model}!"
+    )
+
+    return redirect('/motorbike_rental/go_dashboard')
+
+
+'''
 def hire_motorbike(request, bike_id):
 
 	bike = get_object_or_404(tblmotorbike, id=bike_id)
@@ -940,6 +1177,7 @@ def hire_motorbike(request, bike_id):
 			'today': today
 		}
 	)
+'''
 
 def add_bikeuser(request):
 	context = {
@@ -1086,13 +1324,127 @@ def delete_motorbike(request, bike_id):
 
 def registeruser(request):
 
+    if request.method != 'POST':
+        return render(request, 'motorbike_rental/index.html')
+
+    form_data = request.POST
+
+    password = form_data.get('userpassword', '')
+    if not password:
+        messages.warning(request, "Please enter a password.")
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {'form_data': form_data}
+    )
+    username = form_data.get('username', '').strip()
+    # 1. Check that username has been supplied
+    if not username:
+        messages.warning(request, "Please enter a username.")
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {'form_data': form_data}
+        )
+
+    # 2. Check for an existing username (case-insensitive)
+    if bikeuser.objects.filter(username__iexact=username).exists():
+        messages.warning(
+            request,
+            "This username already exists. Please choose another."
+        )
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {'form_data': form_data}
+        )
+
+    # 3. Retrieve registration details
+    first_name = form_data.get('first_name', '').strip()
+    last_name = form_data.get('last_name', '').strip()
+    email = form_data.get('email', '').strip()
+    address = form_data.get('address', '').strip()
+    
+    phone_number = form_data.get('phone_number', '').strip()
+    date_of_birth = form_data.get('date_of_birth') or None
+    driving_licence_number = form_data.get(
+        'driving_licence_number', ''
+    ).strip()
+
+    try:
+        # 4. Create the customer
+        bikeuser.objects.create(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            address=address,
+            username=username,
+            password=make_password(password),
+            phone_number=phone_number,
+            date_of_birth=date_of_birth,
+            driving_licence_number=driving_licence_number,
+            role='customer'
+        )
+
+        messages.success(
+            request,
+            "User registered successfully!"
+        )
+
+        return redirect('/motorbike_rental/go_dashboard')
+
+    except IntegrityError:
+        # Handles a possible duplicate created by another request
+        messages.warning(
+            request,
+            "This username already exists. Please choose another."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {'form_data': form_data}
+        )
+
+    except Exception:
+        logger.exception("Customer registration failed.")
+
+        messages.error(
+            request,
+            "Registration failed. Please try again."
+        )
+
+        return render(
+            request,
+            'motorbike_rental/index.html',
+            {'form_data': form_data}
+        )
+
+
+'''
+def registeruser(request):
+
+	username = request.POST.get('username', '').strip()
+
+	if bikeuser.objects.filter(username__iexact=username).exists():
+		messages.warning(
+			request,
+			"This username already exists. Please choose another."
+		)
+
+		return render(
+			request,
+			'motorbike_rental/index.html',
+			{'form_data': request.POST}
+		)
+
 	if request.method == 'POST':
 		form_data = request.POST 
 		first_name = request.POST.get('first_name')
 		last_name = request.POST.get('last_name')
 		email = request.POST.get('email')
 		address = request.POST.get('address')
-		username = request.POST.get('username')
+		username = request.POST.get('username')	
 		password = request.POST.get('userpassword')
 		phone_number = request.POST.get('phone_number')
 		date_of_birth = request.POST.get('date_of_birth')
@@ -1142,5 +1494,4 @@ def registeruser(request):
 			return render(request, 'motorbike_rental/index.html', {'form_data': form_data})
 
 	return render(request, 'motorbike_rental/index.html')
-
-
+'''

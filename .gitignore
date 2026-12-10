@@ -13,9 +13,17 @@ env/
 db.sqlite3
 media/
 staticfiles/
+motorbike_rental/dump
 
 # Environment variables
 .env
+
+# Node.js dependencies
+node_modules/
+
+# ESLint reports
+eslint-report.html
+eslint-report.json
 
 # IDE files
 .vscode/

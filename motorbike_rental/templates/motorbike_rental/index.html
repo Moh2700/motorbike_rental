@@ -31,6 +31,20 @@
 
 
   <style>
+    .logout-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .logout-link:hover {
+      color: #493399;
+    }
+
     .pending {
       background-color: #28a745;
       color: white;
@@ -671,6 +685,7 @@
     <input type="hidden" id="logfirstname" value="{{ request.session.bikeuser_first_name }}">
     <input type="hidden" id="loglastname" value="{{ request.session.bikeuser_last_name }}">
 
+
   </div>
 
   <div class="container">
@@ -689,6 +704,8 @@
 
           <li class="user-info">
             <span style="color:white;font-family: 'Montserrat', sans-serif;">
+
+              <!--p>user ID: {{ request.session.bikeuser_id }}</p-->
 
               Role: {{ request.session.bikeuser_role }}
               {{ request.session.bikeuser_first_name }}
@@ -927,15 +944,27 @@
           {% endif %}
 
 
-          <li style="cursor: pointer" class="menu-item">
+          <!--li style="cursor: pointer" class="menu-item">
             <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
               {% csrf_token %}
 
               <a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))">LogOut</a>
 
             </form>
-          </li>
+          </li-->
 
+          {% if request.session.bikeuser_id %}
+          <li style="cursor: pointer" class="menu-item">
+            <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
+              {% csrf_token %}
+              <a type="href">
+                <button type="submit">
+                  LogOut
+                </button>
+              </a>
+            </form>
+          </li>
+          {% endif %}
         </ul>
 
 
@@ -1280,7 +1309,10 @@
             <hr>
             <p style="padding-left: 10px;" class="text-center">
               Already have an account?
-              <a style="cursor: pointer" onclick="showLoginPopup('MotorBike_Signin') "> Sign in</a>
+              <!--a style="cursor: pointer" onclick="showLoginPopup('MotorBike_Signin') "> Sign in</a-->
+              <a href="{% url 'motorbike_rental:go_signin' %}">
+                Sign In
+              </a>
             </p>
 
             <div class="form-group">
@@ -1353,10 +1385,10 @@
                 <td>£{{ bike.bike_daily_rate }}</td>
 
                 <td>
-                  <button type="button" class="delete-btn"
+                  <!--button type="button" class="delete-btn"
                     onclick="DeleteMotorbike(document.getElementById('selectedbike{{bike.id}}'))">
-                    <i class="fa fa-trash" alt="Delete Booking"></i>
-                  </button>
+                    <i class="fa fa-trash" alt="Delete Motorbike"></i>
+                  </button-->
 
                   <button type="button"
                     onclick="showbikedetails(document.getElementById('frmBikeDetails'), document.getElementById('selectedbike{{bike.id}}'));">
@@ -1417,7 +1449,7 @@
                 <td>
                   <button type="button" class="delete-btn"
                     onclick="DeleteMotorbike(document.getElementById('selectedbike{{bike.id}}'))">
-                    <i class="fa fa-trash" alt="Delete Booking"></i>
+                    <i class="fa fa-trash" alt="Delete Motorbike"></i>
                   </button>
 
                   <button type="button"
@@ -2141,7 +2173,9 @@
           <h2>🏍️ Bike Wonders Sign In</h2>
 
           <form id="frmSignin">
+            <!--form method="POST" action="{% url 'motorbike_rental:login' %}" id="frmSignin"-->
             {% csrf_token %}
+
 
             <div class="booking-widget">
 
@@ -2164,6 +2198,11 @@
                 <button type="button" class="btn" onclick="loginUser(document.getElementById('frmSignin'))">
                   OK
                 </button>
+
+                <!--button type="submit" class="btn" onclick="alert('Please use the login form to sign in.');">
+                  OK
+                </button-->
+
 
                 <button type="button" class="btn" onclick="cancelSection('MotorBike_Signin')">
                   Cancel

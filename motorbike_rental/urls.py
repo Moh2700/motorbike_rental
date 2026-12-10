@@ -6,6 +6,7 @@ app_name = 'motorbike_rental'
 
 urlpatterns = [
     path('', views.IndexView.as_view(), name='index'),
+    path('jsvalidation', views.jsvalidation, name='jsvalidation'),
     path('login/', views.login_view, name='login'),
     path('go_signin/', views.go_signin, name='go_signin'),
     path('go_registration/', views.go_registration, name='go_registration'),
