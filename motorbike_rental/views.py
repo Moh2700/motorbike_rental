@@ -12,7 +12,8 @@ import django.db.models
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.db.models import Q
+# from django.db.models import Q
+from django.http import HttpResponseForbidden, HttpResponseBadRequest
 
 logger = logging.getLogger(__name__)
 
@@ -766,6 +767,7 @@ def get_bikeuser_details(request, user_id):
         "address": user.address,
         "username": user.username,
         "birthdate": user.date_of_birth,
+        "userid": user.id,
     }
 
     return JsonResponse(data)
@@ -791,10 +793,9 @@ def get_user_details(request):
 def hire_motorbike(request, bike_id):
 
     bike = get_object_or_404(tblmotorbike, id=bike_id)
-
     today = timezone.localdate()
 
-    # Only process POST requests
+    # Only process POST requests for booking creation
     if request.method != "POST":
         return render(
             request,
@@ -805,30 +806,67 @@ def hire_motorbike(request, bike_id):
             }
         )
 
+    # Get the logged-in user
+    logged_user_id = request.session.get('bikeuser_id')
+
+    if not logged_user_id:
+        messages.error(
+            request,
+            "Please log in to finalize your rental booking."
+        )
+        return redirect('/motorbike_rental/go_dashboard')
+
+    logged_user = get_object_or_404(
+        bikeuser,
+        id=logged_user_id
+    )
+
+    # Determine who the booking is for
+    if logged_user.role in ['admin', 'staff']:
+
+        selected_user_id = request.POST.get('bikeusers', '').strip()
+
+        # DEBUG: Check the submitted customer ID
+        print("Logged-in user ID:", logged_user_id)
+        print("Logged-in user role:", logged_user.role)
+        print("Selected customer ID:", selected_user_id)
+
+        if not selected_user_id:
+            messages.error(request, "Please select a customer.")
+            return redirect('/motorbike_rental/go_dashboard')
+
+        # Retrieve selected customer
+        rentaluser = get_object_or_404(
+            bikeuser,
+            id=selected_user_id
+        )
+
+        print("Selected customer:", rentaluser.username)
+        print("Selected customer role:", rentaluser.role)
+
+        if rentaluser.role != 'customer':
+            messages.error(
+                request,
+                "Please select a valid customer account."
+            )
+            return redirect('/motorbike_rental/go_dashboard')
+
+    else:
+        rentaluser = logged_user
+
     # Get booking dates
     datepickup = request.POST.get("pickup_date", "").strip()
     datereturn = request.POST.get("return_date", "").strip()
 
-    # Check that both dates have been supplied
     if not datepickup or not datereturn:
-
         messages.error(
             request,
             "Please select both pickup and return dates."
         )
-
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
+        return redirect('/motorbike_rental/go_dashboard')
 
     # Convert and validate dates
     try:
-
         pickup_date = datetime.strptime(
             datepickup, "%Y-%m-%d"
         ).date()
@@ -838,57 +876,29 @@ def hire_motorbike(request, bike_id):
         ).date()
 
     except (ValueError, TypeError):
-
         messages.error(
             request,
             "Invalid booking dates. Please check your dates and try again."
         )
+        return redirect('/motorbike_rental/go_dashboard')
 
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
-
-    # Check pickup date is not in the past
+    # Check pickup date
     if pickup_date < today:
-
         messages.error(
             request,
-            "Pickup date cannot be in the past. Please select a valid date."
+            "Pickup date cannot be in the past."
         )
+        return redirect('/motorbike_rental/go_dashboard')
 
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
-
-    # Check return date is after pickup date
+    # Check return date
     if return_date <= pickup_date:
-
         messages.error(
             request,
-            "Return date must be after the pickup date. Please select a valid date."
+            "Return date must be after the pickup date."
         )
+        return redirect('/motorbike_rental/go_dashboard')
 
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
-
-    # Check whether this motorbike is already booked
-    # for the selected rental period
+    # Check motorbike availability
     unavailable_statuses = [
         "pending",
         "approved",
@@ -905,56 +915,21 @@ def hire_motorbike(request, bike_id):
     ).exists()
 
     if existing_booking:
-
         messages.error(
             request,
             "Sorry! This motorbike is already booked "
             "for some or all of your selected dates. "
             "Please choose different dates."
         )
-
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
-
-    # Check customer login
-    bikeuser_id = request.session.get('bikeuser_id')
-
-    if not bikeuser_id:
-
-        messages.error(
-            request,
-            "Please log in to finalize your rental booking."
-        )
-
         return redirect('/motorbike_rental/go_dashboard')
 
-    rentaluser = get_object_or_404(
-        bikeuser,
-        id=bikeuser_id
-    )
-
-    # Check that a daily rental rate exists
+    # Check daily rental rate
     if bike.bike_daily_rate is None:
-
         messages.error(
             request,
             "The rental price for this motorbike is currently unavailable."
         )
-
-        return render(
-            request,
-            'motorbike_rental/index.html',
-            {
-                'bike': bike,
-                'today': today
-            }
-        )
+        return redirect('/motorbike_rental/go_dashboard')
 
     # Calculate rental duration
     calculated_days = (
@@ -986,198 +961,6 @@ def hire_motorbike(request, bike_id):
 
     return redirect('/motorbike_rental/go_dashboard')
 
-
-'''
-def hire_motorbike(request, bike_id):
-
-	bike = get_object_or_404(tblmotorbike, id=bike_id)
-
-	today = timezone.localdate()
-	
-	datepickup = request.POST.get("pickup_date")
-	datereturn = request.POST.get("return_date")
-
-	# Convert strings into date objects
-	pickup_date = datetime.strptime(
-		datepickup, "%Y-%m-%d"
-	).date()
-
-	
-
-	if  pickup_date < today:
-		messages.error(
-			request,
-			"Pickup date cannot be in the past. Please select a valid date."
-		)
-		return render(
-			request,
-			'motorbike_rental/index.html',
-			{
-				'bike': bike,
-				'today': today
-			}
-		)
-
-	datereturn = request.POST.get("return_date")
-
-	return_date = datetime.strptime(
-			datereturn, "%Y-%m-%d"
-		).date()
-
-	if return_date <= pickup_date :
-		messages.error(
-			request,
-			"Return date must be after the pickup date. Please select a valid date."
-		)
-		return render(
-			request,
-			'motorbike_rental/index.html',
-			{
-				'bike': bike,
-				'today': today
-			}
-		)
-	
-	# Check whether this motorbike is already booked
-	# for the selected rental period.
-
-	unavailable_statuses = [
-		"pending",
-		"approved",
-		"preparing",
-		"ready",
-		"active",
-	]
-
-	existing_booking = Booking.objects.filter(
-		motorbike=bike,
-		booking_status__in=unavailable_statuses,
-		pickup_date__lt=return_date,
-		return_date__gt=pickup_date
-	).exists()
-
-
-	if existing_booking:
-
-		messages.error(
-			request,
-			"Sorry! This motorbike is already booked "
-			"for some or all of your selected dates. "
-			"Please choose different dates."
-		)
-
-		return render(
-			request,
-			'motorbike_rental/index.html',
-			{
-				'bike': bike,
-				'today': today
-			}
-		)
-
-
-	
-	# Check customer login
-	bikeuser_id = request.session.get('bikeuser_id')
-
-	if not bikeuser_id:
-		messages.error(
-			request,
-			"Please log in to finalize your rental booking."
-		)
-		#return redirect('login')
-		return redirect('/motorbike_rental/go_dashboard')
-
-	rentaluser = get_object_or_404(
-		bikeuser,
-		id=bikeuser_id
-	)
-
-	if request.method == "POST":
-
-		try:
-			# Get booking dates
-			# datepickup = request.POST.get("pickup_date")
-			# datereturn = request.POST.get("return_date")
-
-			# Validate and convert dates
-			pickup_date = datetime.strptime(
-				datepickup, "%Y-%m-%d"
-			).date()
-
-			return_date = datetime.strptime(
-				datereturn, "%Y-%m-%d"
-			).date()
-
-			# Calculate rental duration
-			calculated_days = (
-				return_date - pickup_date
-			).days
-
-			if calculated_days <= 0:
-
-				messages.error(
-					request,
-					"Return date must be after the pickup date."
-				)
-
-				return render(
-					request,
-					'motorbike_rental/index.html',
-					{
-						'bike': bike,
-						'today': today
-					}
-				)
-
-			# Calculate rental cost using database rate
-			calculated_price = (
-				calculated_days * bike.bike_daily_rate
-			)
-
-			# Create booking
-			Booking.objects.create(
-				rentaluser=rentaluser,
-				motorbike=bike,
-				pickup_date=pickup_date,
-				return_date=return_date,
-				total_days=calculated_days,
-				total_price=calculated_price,
-				booking_status="pending",
-				hiring_status="request"
-			)
-
-			messages.success(
-				request,
-				f"Successfully requested rental for {bike.bike_make} {bike.bike_model}!"
-			)
-
-			return redirect('/motorbike_rental/go_dashboard')
-
-		except (ValueError, TypeError):
-			messages.error(
-				request,
-				"Invalid booking dates. Please check your dates and try again."
-			)
-
-			return render(
-				request,
-				'motorbike_rental/index.html',
-				{
-					'bike': bike,
-					'today': today
-				}
-			)
-
-	return render(
-		request,
-		'motorbike_rental/index.html',
-		{
-			'bike': bike,
-			'today': today
-		}
-	)
-'''
 
 def add_bikeuser(request):
 	context = {

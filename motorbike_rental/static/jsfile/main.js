@@ -211,8 +211,70 @@ function showError(message) {
     statement = statement.replace("<br>", "\n");
   }
 
-  document.querySelector("#errorModal p").innerText = statement;
-  document.querySelector("#errorModal p").style.float = "left";
+  const errormsg = document.getElementById("errorModal");
+  errormsg.style.display = "flex";
+  errormsg.style.justifyContent = "center";
+  errormsg.style.alignItems = "center";
+  errormsg.style.textAlign = "center";
+  errormsg.style.fontWeight = "bold";
+  errormsg.style.fontSize = "16px";
+  errormsg.style.color = "#ff3c00";
+  errormsg.style.backgroundColor = "#f8d7da";
+  errormsg.style.border = "1px solid #f5c6cb";
+  errormsg.style.padding = "10px";
+  errormsg.style.borderRadius = "5px";
+  errormsg.style.boxShadow = "0 4px 8px rgba(0, 0, 0, 0.1)";
+  errormsg.style.zIndex = "1000";
+  errormsg.style.styleFloat = "left";
+
+  //  document.querySelector("#errorModal p").innerText = statement;
+  // document.querySelector("#errorModal p").style.float = "left";
+  // document.getElementById("errorModal").style.display = "flex";
+
+  //document.getElementById("#errorModal p").innerText = statement;
+  //document.getElementById("#errorModal p").style.float = "left";
+  // document.getElementById("#errorModal p").style.display = "flex";
+  //document.getElementById("#errorModal p").style.fontWeight = "bold";
+  //document.getElementById("#errorModal p").style.fontSize = "16px";
+}
+
+function showErrornew(message) {
+  let statement = message;
+
+  // Replace <br> with line breaks
+  statement = statement.replace(/<br\s*\/?>/gi, "\n");
+
+  const errormsg = document.getElementById("errorModal");
+  const errorText = errormsg.querySelector("p");
+
+  // Set the error message
+  errorText.innerText = statement;
+
+  // Display the modal
+  errormsg.style.display = "flex";
+  errormsg.style.justifyContent = "center";
+  errormsg.style.alignItems = "center";
+
+  // Style the message
+  errorText.style.textAlign = "left";
+  errorText.style.fontWeight = "bold";
+  errorText.style.fontSize = "16px";
+  errorText.style.color = "#ff3c00";
+
+  // Style the modal
+  errormsg.style.backgroundColor = "#f8d7da";
+  errormsg.style.border = "1px solid #f5c6cb";
+  errormsg.style.padding = "10px";
+  errormsg.style.borderRadius = "5px";
+  errormsg.style.boxShadow = "0 4px 8px rgba(0, 0, 0, 0.1)";
+  errormsg.style.zIndex = "1000";
+}
+
+function showErrornew1(message) {
+  let statement = message.replace(/<br\s*\/?>/gi, "\n");
+
+  document.getElementById("errorMessage").innerText = statement;
+
   document.getElementById("errorModal").style.display = "flex";
 }
 
@@ -436,7 +498,7 @@ function showuserdetails(container, userElement) {
   container["email"].value = data.useremail;
   container["phone_number"].value = data.userphone;
   container["username"].value = data.username;
-  container["password"].value = data.userpassword;
+  //container["password"].value = data.userpassword;
 
   container["user_id"].value = data.userid;
   container["driving_licence_number"].value = data.userdrivinglicence;
@@ -572,7 +634,7 @@ function getuserdetails(userElement) {
   container["phone_number"].value = data.userphone;
   container["username"].value = data.username;
 
-  container["password"].value = data.userpassword;
+  //container["password"].value = data.userpassword;
   //container["password2"].value = data.userpassword2;
 
   container["user_id"].value = data.userid;
@@ -820,13 +882,143 @@ function DeleteMotorbike(container) {
   });
 }
 
-function AddBikeUser(frm) {
-  /*
-  const btnSave = frm.querySelector("#btnAddUser");
-  if (btnSave) {
-    btnSave.textContent = "Add User";
+function checkRegistrationnew() {
+  //const max = new UserRegistration("frmUserRegistration");
+  const usrReg = new usrRegistration();
+  let Proceed = true;
+  let reginfo = "";
+
+  const dob = document.getElementById("date_of_birth").value;
+  if (!usrReg.is18OrOlder(dob)) {
+    // document.getElementById("user_reg_info").innerText =
+    //   "🏍 Create Account --- " + "You must be 18 or over to register";
+    reginfo = reginfo + "- You must be 18 or over to register<br>";
+    usrReg.highlightInput(document.getElementById("date_of_birth"));
+    Proceed = false;
   }
-  */
+
+  usrReg.validateforminput(frmUser);
+
+  if (!usrReg.validateEmail(document.getElementById("useremail").value)) {
+    // document.getElementById("useremail").value = "Not valid email";
+    reginfo = reginfo + "- Not valid email <br>";
+    usrReg.highlightInput(document.getElementById("useremail"));
+    Proceed = false;
+  }
+
+  //check first name
+  let name = document.getElementById("first_name");
+  let strfname = name.value;
+  let result = usrReg.validateName(strfname);
+
+  if (!result.valid) {
+    // document.getElementById("user_reg_info").innerText =
+    //  "🏍 Create Account --- " + result.message;
+    reginfo = reginfo + "- Not valid first name <br>";
+    usrReg.highlightInput(document.getElementById("first_name"));
+    Proceed = false;
+  }
+
+  name = document.getElementById("last_name");
+  strfname = name.value;
+  result = usrReg.validateName(strfname);
+
+  if (!result.valid) {
+    //document.getElementById("user_reg_info").innerText =
+    //"🏍 Create Account --- " + result.message;
+    reginfo = reginfo + "- Not valid last name <br>";
+    usrReg.highlightInput(document.getElementById("last_name"));
+    Proceed = false;
+  }
+
+  if (!usrReg.confirmpassword(usrpass.value, usrpass2.value)) {
+    reginfo = reginfo + "- Not valid password <br>";
+    usrReg.highlightInput(usrpass2);
+    Proceed = false;
+  }
+
+  const phone = document.getElementById("phone_number");
+  if (!usrReg.isValidPhoneNumber(phone.value)) {
+    reginfo = reginfo + "- Not valid phone <br>";
+    usrReg.highlightInput(phone);
+    Proceed = false;
+  }
+
+  if (Proceed == true) {
+    //alert("Go ahead submit the form");
+    frmUser.method = "POST";
+    //form.action = `/motorbikes/edit/${id}/`;
+
+    frmUser.submit();
+  } else {
+    showError(reginfo);
+
+    frmUser.preventDefault();
+  }
+  // return { Proceed: true, message: "Validation OK." };
+}
+
+function checkEmptyFields(frm) {
+  let emptyFields = [];
+  const usrReg = new usrRegistration();
+
+  const fields = frm.querySelectorAll("input, select, textarea");
+
+  fields.forEach((field) => {
+    // Ignore hidden fields, buttons and CSRF tokens
+    if (
+      field.type === "hidden" ||
+      field.type === "password" ||
+      field.type === "submit" ||
+      field.type === "button" ||
+      field.type === "reset"
+    ) {
+      return;
+    }
+
+    // Ignore elements marked with data-skip-validation
+    if (field.hasAttribute("data-skip-validation")) {
+      return;
+    }
+
+    // Check checkbox and radio buttons
+    if (field.type === "checkbox" || field.type === "radio") {
+      if (field.required && !field.checked) {
+        emptyFields.push(field.name);
+      }
+      return;
+    }
+
+    // Check other fields
+    if (field.value.trim() === "") {
+      emptyFields.push(field.name || field.id);
+      usrReg.highlightInput(field);
+    }
+  });
+
+  return emptyFields;
+}
+
+function validateUserAccount(frm) {
+  const emptyFields = checkEmptyFields(frm);
+
+  if (emptyFields.length > 0) {
+    let reginfo =
+      "Please complete these fields boxed in red: " + emptyFields.join(", ");
+    // alert("Please complete these fields: " + emptyFields.join(", "));
+    showErrornew1(reginfo);
+    return false;
+  }
+
+  return true;
+}
+
+function AddBikeUser(frm) {
+  // Validate the form before submitting
+  if (!validateUserAccount(frm)) {
+    return false;
+  }
+
   frm.method = "POST";
   frm.action = `/motorbike_rental/add_bikeuser/`;
   frm.submit();
@@ -856,9 +1048,9 @@ function clearformdata(frm) {
 
   // FIX: Reset any <select> tags inside this form back to the first placeholder option
   const selects = frm.querySelectorAll("select");
+  // alert("Resetting " + selects.length + " select elements.");
   selects.forEach((select) => {
-    select.selectedIndex = 0; // Forces it back to "-- Choose a status --"
-    //alert("@@@@@@@@");
+    select.selectedIndex = -1; // Forces it back not to "-- Choose a status --"
   });
 }
 
@@ -1279,13 +1471,15 @@ function getUserAccount() {
       frm.elements["email"].value = data.email;
       frm.elements["phone_number"].value = data.phone_number;
       frm.elements["username"].value = data.username;
-      frm.elements["password"].value = data.password;
-      frm.elements["phone_number"].value = data.phone_number;
+      //frm.elements["password"].value = data.password;
+      //frm.elements["phone_number"].value = data.phone_number;
       frm.elements["driving_licence_number"].value =
         data.driving_licence_number;
       frm.elements["date_of_birth"].value = data.birthdate;
       frm.elements["role"].value = data.role;
       frm.elements["address"].value = data.address;
+      frm.elements["user_id"].value = data.userid;
+      //alert(data.role);
     })
 
     .catch((error) => {

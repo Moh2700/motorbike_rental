@@ -716,6 +716,7 @@
           <li id="mnuDashboard">
             <a href="{% url 'motorbike_rental:go_dashboard' %}">Dashboard</a>
           </li>
+
           {% if request.session.bikeuser_role not in "Admin, admin, staff, Staff, customer, Customer" %}
           <li class="menu-item">
             <a href="{% url 'motorbike_rental:motorbike_list' %}">
@@ -723,6 +724,7 @@
             </a>
           </li>
           {% endif %}
+
           <li id="mnuSignin">
 
             <a href="{% url 'motorbike_rental:go_signin' %}">
@@ -954,6 +956,7 @@
           </li-->
 
           {% if request.session.bikeuser_id %}
+
           <li style="cursor: pointer" class="menu-item">
             <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
               {% csrf_token %}
@@ -964,6 +967,7 @@
               </a>
             </form>
           </li>
+
           {% endif %}
         </ul>
 
@@ -1012,7 +1016,7 @@
 
       </div>
 
-      <div id="errorModal" class="modal">
+      <!--div id="errorModal" class="modal">
         <div class="modal-content">
           <div class="error-icon">⚠️</div>
           <h2>Access Denied</h2>
@@ -1022,7 +1026,7 @@
             Cancel
           </button>
         </div>
-      </div>
+      </div-->
 
       <style>
         /* Responsive table container */
@@ -1126,6 +1130,67 @@
 
         }
       </style>
+
+      <style>
+        .error-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          justify-content: center;
+          align-items: center;
+          z-index: 9999;
+        }
+
+        .error-content {
+          background-color: #f8d7da;
+
+          border: 1px solid #f5c6cb;
+          border-radius: 8px;
+          padding: 25px;
+          width: 90%;
+          max-width: 400px;
+          text-align: center;
+          font-weight: bold;
+          font-size: 16px;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .error-content p {
+          white-space: pre-line;
+          margin-bottom: 20px;
+          color: #6c63ff;
+        }
+
+        .error-content button {
+          background-color: #493399;
+          color: white;
+          border: none;
+          padding: 10px 25px;
+          border-radius: 5px;
+          cursor: pointer;
+        }
+
+        .error-content button:hover {
+          background-color: #352373;
+        }
+      </style>
+
+
+      <div id="errorModal" class="error-overlay">
+        <div class="error-content">
+          <div class="error-icon">⚠️</div>
+          <h2>Access Denied</h2>
+          <p id="errorMessage"></p>
+
+          <button type="button" onclick="closeError()">
+            Cancel
+          </button>
+        </div>
+      </div>
 
 
       <section id="AllMotorbike_Booking" class="content-section" {% if show_allmotorbikebookings %}
@@ -1610,10 +1675,6 @@
 
         <h3 id="User_reg_title">🏍 Account Details </h3>
 
-        <!--h2 id="user_reg_info" class="text-center mb-4">
-           View Account
-        </h2-->
-
         {% if request.session.bikeuser_role not in "customer, Customer" %}
 
         <div id="divUserSearch">
@@ -1657,7 +1718,7 @@
                 <div class="form-group">
                   <label>Full Name </label>
                   <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
-                    name="bikeusers" onchange="getUserAccount()">
+                    name="bikeusers" onchange="getUserAccount()" data-skip-validation>
                     <option value="" selected>Select a user...</option>
                     {% for user in userlist %}
                     <option value="{{ user.id }}">
@@ -1686,13 +1747,13 @@
 
                 <div class="form-group">
                   <label>Username</label>
-                  <input type="text" id="username" name="username" required>
+                  <input type="text" id="username" name="username">
                 </div>
 
-                <div class="form-group">
+                <!--div class="form-group">
                   <label>Password</label>
-                  <input type="password" id="password" name="password" required>
-                </div>
+                  <input type="password" id="password" name="password" >
+                </div-->
 
                 <!--div class="form-group">
                   <label>Confirm password</label>
@@ -1720,8 +1781,9 @@
                   <label>Role</label>
 
                   <select id="role" name="role">
-                    <option value={{user.role}} selected>{{user.role}}</option>
-                    <option value="staff">Admin</option>
+                    <!--option value={{user.role}} selected>{{user.role}}</option-->
+                    <option value="" selected>Select a role...</option>
+                    <option value="admin">Admin</option>
                     <option value="staff">Staff</option>
                     <option value="customer">Customer</option>
                   </select>
@@ -1764,6 +1826,7 @@
                   Delete
                 </button>
                 {% endif %}
+
                 <button id="btnClear" type="button" class="btn" onclick="clearformdata(this.form)">
                   Clear
                 </button>
@@ -1780,7 +1843,7 @@
                   Save
                 </button>
 
-                <input type="input" id="user_id" value="{{ user.id }}" name="user_id" hidden>
+                <input type="hidden" id="user_id" value="{{ user.id }}" name="user_id">
 
               </div>
 
@@ -2012,6 +2075,25 @@
 
               <div class="form-group">
                 <label>Full Name</label>
+
+                <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
+                  name="bikeusers" onchange="getUserHireDetails()" required>
+
+                  <option value="" selected disabled>Select a customer...</option>
+
+                  {% for user in bike_users %}
+                  {% if user.role == 'customer' %}
+                  <option value="{{ user.id }}">
+                    {{ user.first_name }} {{ user.last_name }}
+                  </option>
+                  {% endif %}
+                  {% endfor %}
+
+                </select>
+              </div>
+
+              <!--div class="form-group">
+                <label>Full Name</label>
                 <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
                   name="bikeusers" onchange="getUserHireDetails()">
                   <option value="" selected disabled>Select a user...</option>
@@ -2021,7 +2103,7 @@
                   </option>
                   {% endfor %}
                 </select>
-              </div>
+              </div-->
               {% else %}
 
               <div class="form-group" id="divlogfullname">
