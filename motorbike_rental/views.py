@@ -12,7 +12,7 @@ import django.db.models
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-# from django.db.models import Q
+from django.db.models import Q
 from django.http import HttpResponseForbidden, HttpResponseBadRequest
 
 logger = logging.getLogger(__name__)
@@ -38,33 +38,26 @@ def login_view(request):
         # Clear any existing session
         request.session.flush()
 
-        # username_input = request.POST.get("username", "").strip()
-        email_input = request.POST.get("email", "").strip()
+        # Accept username or email
+        login_input = request.POST.get("email", "").strip()
         password_input = request.POST.get("password", "")
 
-        # Accept either username or email
-        # login_input = password_input or email_input
-
         # Check required fields
-        if not email_input or not password_input:
+        if not login_input or not password_input:
             messages.error(
                 request,
                 "Please enter your username/email and password."
             )
             return redirect('/motorbike_rental/go_signin')
 
-        # Find account by username or email
+        # Find account using username OR email
         user = bikeuser.objects.filter(
-             email__iexact=email_input
+            Q(username__iexact=login_input) |
+            Q(email__iexact=login_input)
         ).first()
 
-        # Verify the hashed password
+        # Verify hashed password
         if user and check_password(password_input, user.password):
-
-            messages.success(
-                request,
-                f"Login successful: {user.first_name} {user.last_name}"
-            )
 
             # Store user information in the session
             request.session["bikeuser_id"] = user.id
@@ -72,6 +65,11 @@ def login_view(request):
             request.session["bikeuser_role"] = user.role.lower()
             request.session["bikeuser_first_name"] = user.first_name
             request.session["bikeuser_last_name"] = user.last_name
+
+            messages.success(
+                request,
+                f"Login successful: {user.first_name} {user.last_name}"
+            )
 
             return redirect('/motorbike_rental/go_dashboard')
 
@@ -841,8 +839,8 @@ def hire_motorbike(request, bike_id):
             id=selected_user_id
         )
 
-        print("Selected customer:", rentaluser.username)
-        print("Selected customer role:", rentaluser.role)
+        # print("Selected customer:", rentaluser.username)
+        # print("Selected customer role:", rentaluser.role)
 
         if rentaluser.role != 'customer':
             messages.error(
