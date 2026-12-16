@@ -588,8 +588,10 @@ function DeleteUser(container, userid) {
 }
 
 function SaveUserChanges(frm) {
-  const csrf = frm.querySelector('input[name="csrfmiddlewaretoken"]');
   const userid = frm.querySelector('input[name="user_id"]');
+  const csrf = frm.querySelector('input[name="csrfmiddlewaretoken"]');
+
+  //alert("User ID: " + userid.value + "\nCSRF Token: " + csrf.value);
 
   if (!csrf || csrf.value.trim() === "") {
     alert("CSRF token is missing or empty.");

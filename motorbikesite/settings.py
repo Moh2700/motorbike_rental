@@ -144,7 +144,7 @@ DATABASES = {
     'default': {
       'ENGINE': 'django.db.backends.postgresql',
       'USER': 'postgres',
-      'PASSWORD': 'mosta',
+      'PASSWORD': 'oran31000',
       'HOST': 'localhost',
       'PORT': '5432',
       'NAME': 'dbBike',

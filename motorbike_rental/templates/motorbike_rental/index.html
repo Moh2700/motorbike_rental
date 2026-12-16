@@ -675,16 +675,12 @@
     background-attachment: fixed; 
 ">
 
-
-
-
   <div id="loggeduser">
     <input type="hidden" id="userRole" value="{{ request.session.bikeuser_role }}">
     <input type="hidden" id="logusername" value="{{ request.session.bikeuser_username }}">
     <input type="hidden" id="loguserid" value="{{ request.session.bikeuser_id }}">
     <input type="hidden" id="logfirstname" value="{{ request.session.bikeuser_first_name }}">
     <input type="hidden" id="loglastname" value="{{ request.session.bikeuser_last_name }}">
-
 
   </div>
 
@@ -946,14 +942,6 @@
           {% endif %}
 
 
-          <!--li style="cursor: pointer" class="menu-item">
-            <form id="frmlogOut" method="POST" action="{% url 'motorbike_rental:logout' %}">
-              {% csrf_token %}
-
-              <a id="btn" onclick="logOutUser(event, document.getElementById('frmlogOut'))">LogOut</a>
-
-            </form>
-          </li-->
 
           {% if request.session.bikeuser_id %}
 
@@ -1015,18 +1003,6 @@
         </div>
 
       </div>
-
-      <!--div id="errorModal" class="modal">
-        <div class="modal-content">
-          <div class="error-icon">⚠️</div>
-          <h2>Access Denied</h2>
-          <p>You must be at least 18 years old to register.</p>
-
-          <button onclick="closeError()" class="cancel-btn">
-            Cancel
-          </button>
-        </div>
-      </div-->
 
       <style>
         /* Responsive table container */
@@ -1192,7 +1168,6 @@
         </div>
       </div>
 
-
       <section id="AllMotorbike_Booking" class="content-section" {% if show_allmotorbikebookings %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
 
@@ -1295,7 +1270,6 @@
         </div>
 
       </section>
-
 
       <section id="User_Registration" class="content-section" {% if UserRegistration %}
         style="display:block; padding-top:20px;" {% else %} style="display:none; padding-top:20px;" {% endif %}>
@@ -1607,7 +1581,6 @@
 
       </section>
 
-
       <style>
         .usersearch {
           border-radius: 10px;
@@ -1806,10 +1779,6 @@
 
                 {% if request.session.bikeuser_role not in "customer, Customer" %}
 
-                <!--button id="btnshowMembers" type="button" class="btn"
-                  onclick="makeaselection('Motorbike_Users_Listing')">
-                  Members
-                </button-->
                 <button type="button" class="btn">
                   <a href="{% url 'motorbike_rental:user_list'  %}" class="btn">
                     Memebers

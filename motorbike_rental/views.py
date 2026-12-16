@@ -13,7 +13,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.db.models import Q
-from django.http import HttpResponseForbidden, HttpResponseBadRequest
+# from django.http import HttpResponseForbidden, HttpResponseBadRequest
 
 logger = logging.getLogger(__name__)
 
@@ -78,58 +78,6 @@ def login_view(request):
 
     return render(request, "motorbike_rental/index.html")
 
-'''
-def login_view(request):
-	# If the user is already logged in, bypass the login page
-	if 'bikeuser_id' in request.session:
-		return redirect('motorbike_rental:index')
-
-	if request.method == "POST":
-
-		# Clear any existing session
-		request.session.flush()
-
-		username_input = request.POST.get("username", "").strip()
-		email_input = request.POST.get("email", "").strip()
-		password_input = request.POST.get("password", "").strip()
-
-		print("========== LOGIN ATTEMPT ==========")
-		print("Username:", username_input)
-		print("Email:", email_input)
-
-		try:
-			# Search by username only
-			user = bikeuser.objects.filter(
-				#username=username_input,
-				email=email_input,
-				password=password_input,
-			).first()
-
-			if user:
-				# Login successful  # Store session information
-				print("User found in database.")
-				#print(f"Login Success: Username '{username_input}' does not exist.")
-				messages.error(request, f"Login Successful:for '{user.first_name} {user.last_name}' ")
-				request.session["bikeuser_id"] = user.id
-				request.session["bikeuser_username"] = user.username
-				request.session["bikeuser_role"] = user.role.lower()
-				request.session["bikeuser_first_name"] = user.first_name
-				request.session["bikeuser_last_name"] = user.last_name
-				return redirect('/motorbike_rental/go_dashboard')
-				
-			else:
-				messages.error(request, "Invalid login details.")
-				return redirect('/motorbike_rental/go_signin')
-				
-
-		except bikeuser.DoesNotExist:
-			print(f"Login failed: Username '{username_input}' does not exist.")
-			messages.error(request, "Access Denied: Username does not exist.")
-		
-			
-	return render(request, "motorbike_rental/index.html")
-
-'''
 
 class IndexView(TemplateView):
 
@@ -297,9 +245,9 @@ def show_booking_details(request, booking_id):
 			booking_id=booking.id
 		)
 
-	print("Booking ID:", booking.id)
-	print("Booking Status:", repr(booking.booking_status))
-	print("Available action keys:", list(actions.keys()))
+	# print("Booking ID:", booking.id)
+	# print("Booking Status:", repr(booking.booking_status))
+	# print("Available action keys:", list(actions.keys()))
 
 	next_actions = actions.get(
 		booking.booking_status,
@@ -307,8 +255,8 @@ def show_booking_details(request, booking_id):
 	)
 
 
-	print("Booking Status:", booking.booking_status)
-	print("Next Actions:", next_actions)
+	# print("Booking Status:", booking.booking_status)
+	# print("Next Actions:", next_actions)
 
 	return render(
 		request,
@@ -447,7 +395,7 @@ def edit_bikeuser(request, user_id):
 			return redirect('/motorbike_rental/go_dashboard') 
 		 
 		else:
-			print("Form Validation Errors:", form.errors)
+			# print("Form Validation Errors:", form.errors)
 			return redirect('/motorbike_rental/go_dashboard')  
 
 	else:
@@ -584,8 +532,8 @@ def booking_details(request, bike_id):
 			"current_index": current_index,
 			"actions": next_actions
 		}
-	#print("Current Status:", booking.booking_status)
-	print("Actions:", next_actions) 
+	# print("Current Status:", booking.booking_status)
+	# print("Actions:", next_actions) 
 	
 	#print(request.POST)
 	#print(request.POST.get("booking_status"))
@@ -693,17 +641,7 @@ def motorbike_list(request):
 		]
 	).select_related("rentaluser")
 
-	'''
-	for booking in active_bookings:
 
-		print(booking.id)
-		print(booking.motorbike.id)
-		print(booking.booking_status)
-		print(booking.pickup_date)
-		print(booking.return_date)
-		print(booking.rentaluser.first_name)
-		print(booking.rentaluser.last_name)
-	'''
 
 	bike_users = bikeuser.objects.all().order_by("first_name", "last_name")
 	motorbikes = tblmotorbike.objects.all().order_by(
@@ -748,7 +686,7 @@ def get_user_profile(request):
 		"user": loggeduser,
 		"MotorbikeUsers": True
 	}
-	print("User Profile Context:", context)  # Debugging line 
+	# print("User Profile Context:", context)  # Debugging line 
 	return render(request, "motorbike_rental/index.html", context)
 
 def get_bikeuser_details(request, user_id):
@@ -825,9 +763,9 @@ def hire_motorbike(request, bike_id):
         selected_user_id = request.POST.get('bikeusers', '').strip()
 
         # DEBUG: Check the submitted customer ID
-        print("Logged-in user ID:", logged_user_id)
-        print("Logged-in user role:", logged_user.role)
-        print("Selected customer ID:", selected_user_id)
+        # print("Logged-in user ID:", logged_user_id)
+        # print("Logged-in user role:", logged_user.role)
+        # print("Selected customer ID:", selected_user_id)
 
         if not selected_user_id:
             messages.error(request, "Please select a customer.")
@@ -1077,7 +1015,7 @@ def edit_motorbike(request, bike_id):
 
 	if request.method == "POST":
 		form = MotorbikeForm(request.POST, instance=bike)
-		print(request.POST) 
+		#print(request.POST) 
 		if form.is_valid():
 			form.save()
 			# CRUCIAL FIX: Redirect after saving data
@@ -1201,78 +1139,3 @@ def registeruser(request):
             {'form_data': form_data}
         )
 
-
-'''
-def registeruser(request):
-
-	username = request.POST.get('username', '').strip()
-
-	if bikeuser.objects.filter(username__iexact=username).exists():
-		messages.warning(
-			request,
-			"This username already exists. Please choose another."
-		)
-
-		return render(
-			request,
-			'motorbike_rental/index.html',
-			{'form_data': request.POST}
-		)
-
-	if request.method == 'POST':
-		form_data = request.POST 
-		first_name = request.POST.get('first_name')
-		last_name = request.POST.get('last_name')
-		email = request.POST.get('email')
-		address = request.POST.get('address')
-		username = request.POST.get('username')	
-		password = request.POST.get('userpassword')
-		phone_number = request.POST.get('phone_number')
-		date_of_birth = request.POST.get('date_of_birth')
-		driving_licence_number = request.POST.get('driving_licence_number')
-		role = request.POST.get('role')
-
-		try:
-			user, created = bikeuser.objects.get_or_create(
-				username=username,
-				email=email,
-				address=address,
-				password=password,
-				first_name=first_name,
-				last_name=last_name,
-				phone_number=phone_number,
-				date_of_birth=date_of_birth,
-				driving_licence_number=driving_licence_number,
-				role=role
-			)
-
-			if created:
-				messages.success(
-					request,
-					"User registered successfully!"
-				)
-				# 2. Redirect to your motorbike rental URL path
-				return redirect('/motorbike_rental/go_dashboard') 
-			else:
-				messages.warning(
-					request,
-					"User already exists!"
-				)
-				return render(request, 'motorbike_rental/index.html', {'form_data': form_data})
-
-		except Exception as e:
-
-			# Option A: Simple print to your terminal console
-			print("FAILED DATA:", request.POST) 
-	
-			# Option B: Professional logging (Recommended)
-			logger.error(f"Registration failed: {str(e)}. Data submitted: {request.POST.dict()}")
-			
-			messages.error(
-				request,
-				f"Registration failed: {str(e)}"
-			)
-			return render(request, 'motorbike_rental/index.html', {'form_data': form_data})
-
-	return render(request, 'motorbike_rental/index.html')
-'''
