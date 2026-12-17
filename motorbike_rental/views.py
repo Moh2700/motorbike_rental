@@ -29,6 +29,76 @@ def logout_view(request):
 @never_cache
 def login_view(request):
 
+    # If the user is already logged in, redirect to the dashboard
+    if request.session.get('bikeuser_id'):
+        return redirect('motorbike_rental:index')
+
+    if request.method == "POST":
+
+        try:
+            # Get login details
+            login_input = request.POST.get("email", "").strip()
+            password_input = request.POST.get("password", "")
+
+            # Validate required fields
+            if not login_input or not password_input:
+                messages.error(
+                    request,
+                    "Please enter your username/email and password."
+                )
+                return redirect('/motorbike_rental/go_signin/')
+
+            # Find account using username OR email
+            user = bikeuser.objects.filter(
+                Q(username__iexact=login_input) |
+                Q(email__iexact=login_input)
+            ).first()
+
+            # Verify the submitted password against the stored hash
+            if user and check_password(password_input, user.password):
+
+                # Regenerate the session key after successful authentication
+                request.session.cycle_key()
+
+                # Store user information in the session
+                request.session["bikeuser_id"] = user.id
+                request.session["bikeuser_username"] = user.username
+                request.session["bikeuser_role"] = user.role.lower()
+                request.session["bikeuser_first_name"] = user.first_name
+                request.session["bikeuser_last_name"] = user.last_name
+
+                messages.success(
+                    request,
+                    f"Login successful: {user.first_name} {user.last_name}"
+                )
+
+                return redirect('/motorbike_rental/go_dashboard/')
+
+            # Invalid username/email or password
+            messages.error(
+                request,
+                "Invalid login details."
+            )
+
+            return redirect('/motorbike_rental/go_signin/')
+
+        except Exception:
+            # Record the actual error in Heroku logs
+            logger.exception("LOGIN VIEW ERROR")
+
+            messages.error(
+                request,
+                "An unexpected error occurred during login. Please try again."
+            )
+
+            return redirect('/motorbike_rental/go_signin/')
+
+    return render(request, "motorbike_rental/index.html")
+
+
+'''
+def login_view(request):
+
     # If the user is already logged in, bypass the login page
     if 'bikeuser_id' in request.session:
         return redirect('motorbike_rental:index')
@@ -77,7 +147,7 @@ def login_view(request):
         return redirect('/motorbike_rental/go_signin')
 
     return render(request, "motorbike_rental/index.html")
-
+'''
 
 class IndexView(TemplateView):
 

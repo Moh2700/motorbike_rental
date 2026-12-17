@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bike Wonders New</title>
+  <title>Bike Wonders</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -1781,7 +1781,7 @@
 
                 <button type="button" class="btn">
                   <a href="{% url 'motorbike_rental:user_list'  %}" class="btn">
-                    Memebers
+                    Members
                   </a>
                 </button>
 
@@ -2061,18 +2061,6 @@
                 </select>
               </div>
 
-              <!--div class="form-group">
-                <label>Full Name</label>
-                <select id="bikeusers" data-url-template="{% url 'motorbike_rental:get_bikeuser_details' 0 %}"
-                  name="bikeusers" onchange="getUserHireDetails()">
-                  <option value="" selected disabled>Select a user...</option>
-                  {% for user in bike_users %}
-                  <option value="{{ user.id }}">
-                    {{ user.first_name }} {{ user.last_name }}
-                  </option>
-                  {% endfor %}
-                </select>
-              </div-->
               {% else %}
 
               <div class="form-group" id="divlogfullname">
@@ -2162,7 +2150,8 @@
                 Motorbikes
               </button>
 
-              <button type="button" class="btn" onclick="cancelSection('Motorbike_Hiring')">
+              <button type="button" class="btn"
+                onclick="returnDashBoard(document.getElementById('frmMotorbikeHire')); ">
                 Cancel
               </button>
 

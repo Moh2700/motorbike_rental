@@ -42,3 +42,5 @@ clean_export.json
 data.json
 db.sqlite3
 db_data.json
+package-lock.json
+package.json
