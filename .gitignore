@@ -32,3 +32,13 @@ eslint-report.json
 # Operating system
 .DS_Store
 Thumbs.db
+
+# stop these files from uploading to github
+bike_wonders_local_backup.dump
+transfer_local_to_heroku.py
+bike_wonders_local_backup.dump
+
+clean_export.json
+data.json
+db.sqlite3
+db_data.json
