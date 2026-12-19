@@ -13,18 +13,128 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.db.models import Q
-# from django.http import HttpResponseForbidden, HttpResponseBadRequest
+from django.http import HttpResponseForbidden
 
 logger = logging.getLogger(__name__)
 
 
-def logout_view(request):
 
-	# Completely wipes out the session dictionary data instantly
-	request.session.flush()
-	messages.info(request, 'You have been logged out successfully.')
-	# Redirect to the login page after logout
-	return redirect('/motorbike_rental/go_signin')
+def admin_change_user_password(request):
+
+    # ------------------------------------------------
+    # 1. Check logged-in user
+    # ------------------------------------------------
+
+    logged_user_id = request.session.get("bikeuser_id")
+
+    print("Logged user ID:", logged_user_id)
+
+    if not logged_user_id:
+        print("No logged-in user.")
+        return redirect("motorbike_rental:index")
+
+    # ------------------------------------------------
+    # 2. Verify administrator permissions
+    # ------------------------------------------------
+
+    logged_user = bikeuser.objects.filter(
+        id=logged_user_id
+    ).first()
+
+    if not logged_user:
+        print("Logged-in user not found.")
+        return HttpResponseForbidden("User not found.")
+
+    print("Database role:", logged_user.role)
+
+    if logged_user.role != "admin":
+        print("Access denied. Administrator only.")
+        return HttpResponseForbidden(
+            "Access denied. Administrator only."
+        )
+
+    # ------------------------------------------------
+    # 3. Retrieve users
+    # ------------------------------------------------
+
+    users = bikeuser.objects.all().order_by("username")
+
+    # ------------------------------------------------
+    # 4. Process password change
+    # ------------------------------------------------
+
+    if request.method == "POST":
+
+        selected_user_id = request.POST.get("selected_user")
+        new_password = request.POST.get("new_password")
+        confirm_password = request.POST.get("confirm_password")
+
+        target_user = bikeuser.objects.filter(
+            id=selected_user_id
+        ).first()
+
+        if not target_user:
+            messages.error(
+                request,
+                "Selected user does not exist."
+            )
+
+        elif not new_password:
+            messages.error(
+                request,
+                "Please enter a new password."
+            )
+
+        elif new_password != confirm_password:
+            messages.error(
+                request,
+                "Passwords do not match."
+            )
+
+        elif len(new_password) < 8:
+            messages.error(
+                request,
+                "Password must contain at least 8 characters."
+            )
+
+        else:
+
+            # Hash the new password
+            target_user.password = make_password(new_password)
+
+            target_user.save(update_fields=["password"])
+
+            messages.success(
+                request,
+                f"Password successfully changed for "
+                f"{target_user.username}."
+            )
+
+            # Prevent accidental resubmission
+            return redirect(
+                "motorbike_rental:admin_password_reset"
+            )
+
+    # ------------------------------------------------
+    # 5. Display password management page
+    # ------------------------------------------------
+
+    return render(
+        request,
+        "motorbike_rental/admin_password_reset.html",
+        {
+            "users": users,
+        }
+    )
+
+
+def logout_view(request):
+    # Completely wipes out the session dictionary data instantly
+    request.session.flush()
+    messages.info(request, 'You have been logged out successfully.')
+    # Redirect to the login page after logout
+    return redirect('/motorbike_rental/go_signin')
+
 
 @never_cache
 def login_view(request):
@@ -775,6 +885,8 @@ def get_bikeuser_details(request, user_id):
         "birthdate": user.date_of_birth,
         "userid": user.id,
     }
+
+	
 
     return JsonResponse(data)
 

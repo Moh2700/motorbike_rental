@@ -1481,7 +1481,6 @@ function getUserAccount() {
       frm.elements["role"].value = data.role;
       frm.elements["address"].value = data.address;
       frm.elements["user_id"].value = data.userid;
-      //alert(data.role);
     })
 
     .catch((error) => {

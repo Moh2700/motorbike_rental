@@ -18,6 +18,11 @@ urlpatterns = [
     path('get_user_details/', views.get_user_details, name='get_user_details'),
     path('get_user_profile/', views.get_user_profile, name='get_user_profile'),
     path(
+        'admin_password_reset/',
+        views.admin_change_user_password,
+        name='admin_password_reset'
+    ),
+    path(
         'get_bikeuser_details/<int:user_id>/',
         views.get_bikeuser_details,
         name='get_bikeuser_details'
